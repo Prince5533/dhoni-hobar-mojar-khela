@@ -3,829 +3,534 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ধনী হবার মজার খেলা | Bangla Monopoly</title>
+<title>ধনী হবার মজার খেলা | 3D Bangla Monopoly</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b1e16;
-    --board-bg: #d9f2e1;
-    --tile-bg: #fffdf5;
-    --gold: #f1c40f;
-    --gold-dark: #c49b00;
-    --text-dark: #14261c;
-    --panel: rgba(14, 34, 25, 0.94);
-    --border: rgba(241, 196, 15, 0.35);
+    --emerald-dark: #071a12;
+    --emerald-mid: #123b29;
+    --gold: #f5c84c;
+    --gold-deep: #b8860b;
+    --ivory: #fbf7ea;
+    --ink: #102319;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; user-select: none; }
   body {
-    background: radial-gradient(circle at top, #17402f, var(--bg) 70%);
-    color: #fff;
     min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1d5c40 0%, #0b2419 48%, var(--emerald-dark) 100%);
+    color: #f4fbf7;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 8px;
-    overflow-x: hidden;
+    gap: 8px;
   }
 
-  /* Header */
-  header {
+  /* Top Bar */
+  .topbar {
     width: 100%;
-    max-width: 760px;
+    max-width: 780px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 14px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(20,56,40,0.95), rgba(8,24,17,0.95));
+    border: 1px solid rgba(245,200,76,0.45);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
   }
-  header h1 { font-size: 1.15rem; color: var(--gold); display: flex; align-items: center; gap: 6px; }
-  .header-btns { display: flex; gap: 8px; }
-  .icon-btn {
-    background: rgba(255,255,255,0.1);
-    border: 1px solid var(--border);
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--gold); }
+  .room-pill {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245,200,76,0.16);
+    border: 1px solid rgba(245,200,76,0.45);
+    color: #fff3c4;
+  }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip-btn {
+    border: 1px solid rgba(245,200,76,0.45);
+    background: linear-gradient(180deg, #21573f, #102d20);
     color: #fff;
-    border-radius: 8px;
     padding: 5px 10px;
-    font-size: 0.9rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
     cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.2s;
   }
-  .icon-btn:hover { background: rgba(241,196,15,0.25); }
+  .chip-btn:active { transform: scale(0.96); }
+  .chip-btn.live {
+    background: linear-gradient(180deg, #e74c3c, #96281b);
+    border-color: #ffd1cc;
+    box-shadow: 0 0 14px rgba(231,76,60,0.75);
+  }
 
-  /* Floating Top Buy Popup */
+  /* Top Floating Buy/Skip Popup */
   #buyPopup {
     position: fixed;
-    top: -220px;
+    top: -260px;
     left: 50%;
     transform: translateX(-50%);
-    width: 92%;
-    max-width: 420px;
-    background: linear-gradient(145deg, #102a1f, #091812);
+    width: min(94vw, 440px);
+    z-index: 1200;
+    background: linear-gradient(160deg, #163d2c, #081912);
     border: 2px solid var(--gold);
-    border-radius: 14px;
-    padding: 12px 16px;
-    z-index: 1000;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.75);
-    transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.8);
+    transition: top 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  #buyPopup.show { top: 14px; }
-  .popup-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .popup-color { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 2px solid #fff; flex-shrink: 0; }
-  .popup-info h3 { font-size: 1.15rem; color: var(--gold); }
-  .popup-info p { font-size: 0.85rem; color: #d5e8dc; }
-  .popup-actions { display: flex; gap: 10px; }
+  #buyPopup.show { top: 12px; }
+  .pop-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .pop-art {
+    width: 58px; height: 58px; border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.85);
+    display: grid; place-items: center;
+    box-shadow: inset 0 4px 10px rgba(255,255,255,0.35), 0 6px 14px rgba(0,0,0,0.45);
+    flex-shrink: 0;
+  }
+  .pop-title { font-size: 1.12rem; font-weight: 700; color: var(--gold); }
+  .pop-sub { font-size: 0.84rem; color: #d6efe0; }
+  .pop-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn-buy {
-    flex: 1; background: linear-gradient(180deg, #2ecc71, #1e8449); color: #fff;
-    border: none; padding: 9px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer;
+    border: none; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.98rem;
+    color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #34d399, #0f766e);
+    box-shadow: 0 4px 0 #064e3b;
   }
   .btn-skip {
-    flex: 1; background: linear-gradient(180deg, #e74c3c, #962d22); color: #fff;
-    border: none; padding: 9px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer;
+    border: none; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.98rem;
+    color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #f87171, #b91c1c);
+    box-shadow: 0 4px 0 #7f1d1d;
   }
+  .btn-buy:active, .btn-skip:active { transform: translateY(2px); }
 
-  /* Game Board */
-  .board-wrap {
+  /* Board */
+  .board-frame {
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
     aspect-ratio: 1 / 1;
-    background: var(--board-bg);
-    border: 5px solid #1e4d37;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    padding: 6px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f5d36b, #8b6209 55%, #f5d36b);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .board {
+    width: 100%; height: 100%;
     display: grid;
-    grid-template-columns: 1.45fr repeat(9, 1fr) 1.45fr;
-    grid-template-rows: 1.45fr repeat(9, 1fr) 1.45fr;
-    position: relative;
+    grid-template-columns: 1.48fr repeat(9, 1fr) 1.48fr;
+    grid-template-rows: 1.48fr repeat(9, 1fr) 1.48fr;
+    background: #143828;
+    border-radius: 13px;
     overflow: hidden;
+    position: relative;
   }
 
   .tile {
-    background: var(--tile-bg);
-    border: 1px solid #2b4a38;
     position: relative;
+    background: linear-gradient(180deg, #fffef9 0%, #eef5ef 100%);
+    border: 1px solid #284b3a;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    text-align: center;
-    color: var(--text-dark);
-    font-size: clamp(0.45rem, 1.35vw, 0.72rem);
-    font-weight: 700;
-    line-height: 1.1;
     padding: 2px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.2s;
+    transition: box-shadow 0.2s, transform 0.2s;
   }
-  .tile:hover { z-index: 5; filter: brightness(0.96); }
-  .tile-bar { width: 100%; height: 22%; min-height: 6px; border-bottom: 1px solid #2b4a38; }
-  .tile-icon { font-size: clamp(0.75rem, 2.2vw, 1.25rem); margin: 1px 0; }
-  .tile-name { padding: 0 1px; word-break: break-word; }
-  .tile-price { font-size: clamp(0.4rem, 1.2vw, 0.65rem); color: #0b532f; }
-
-  /* Corner Tiles */
-  .corner { background: #e8f5ec; justify-content: center; gap: 2px; font-size: clamp(0.5rem, 1.5vw, 0.8rem); }
-
-  /* Owner Indicator */
-  .owner-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 9px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.6);
-    z-index: 4;
+  .tile.step-focus {
+    z-index: 12;
+    box-shadow: inset 0 0 0 3px #ffe066, 0 0 18px #ffe066 !important;
+    transform: scale(1.04);
   }
-  .houses-row {
-    position: absolute;
-    top: 1px;
-    left: 2px;
-    font-size: 8px;
-    z-index: 4;
-  }
-  .mortgaged-ribbon {
-    position: absolute;
-    inset: 0;
-    background: rgba(192, 57, 43, 0.65);
-    color: #fff;
-    font-size: clamp(0.42rem, 1.2vw, 0.65rem);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: rotate(-20deg);
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  /* Tokens (Guti) */
-  .tokens-container {
-    position: absolute;
-    bottom: 2px;
-    left: 2px;
-    right: 2px;
-    display: flex;
-    flex-wrap: wrap;
+  .tile.corner {
+    background: radial-gradient(circle at 30% 25%, #ffffff, #d9efe2);
     justify-content: center;
     gap: 2px;
-    z-index: 10;
-    pointer-events: none;
   }
-  .token {
-    width: clamp(10px, 2.5vw, 18px);
-    height: clamp(10px, 2.5vw, 18px);
-    border-radius: 50%;
-    border: 2px solid #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.75);
-    animation: hop 0.25s ease;
+  .band {
+    width: 100%;
+    height: 22%;
+    min-height: 7px;
+    border-bottom: 1px solid rgba(0,0,0,0.22);
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.45);
   }
-  @keyframes hop {
-    0% { transform: scale(0.7) translateY(-6px); }
-    100% { transform: scale(1) translateY(0); }
+  .tile-svg { width: clamp(14px, 3.2vw, 30px); height: clamp(14px, 3.2vw, 30px); flex-shrink: 0; }
+  .tile-name {
+    font-size: clamp(0.42rem, 1.25vw, 0.7rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.05;
+    text-align: center;
+    word-break: break-word;
+  }
+  .tile-price {
+    font-size: clamp(0.38rem, 1.1vw, 0.62rem);
+    font-weight: 700;
+    color: #0f5132;
   }
 
-  /* Center Area */
-  .center-area {
+  /* Clear Ownership */
+  .owner-tag {
+    position: absolute;
+    top: 2px; right: 2px;
+    min-width: 15px; height: 15px;
+    padding: 0 3px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: clamp(0.42rem, 1vw, 0.62rem);
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.65);
+    z-index: 6;
+  }
+  .house-strip {
+    position: absolute;
+    top: 1px; left: 2px;
+    font-size: clamp(0.4rem, 1vw, 0.62rem);
+    z-index: 6;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .mortgage-veil {
+    position: absolute; inset: 0;
+    background: rgba(153, 27, 27, 0.68);
+    color: #fff; font-weight: 700;
+    font-size: clamp(0.42rem, 1.15vw, 0.65rem);
+    display: grid; place-items: center;
+    transform: rotate(-18deg);
+    z-index: 5;
+  }
+
+  /* Glossy 3D Pawns */
+  .pawn-slot {
+    position: absolute;
+    bottom: 1px; left: 1px; right: 1px;
+    display: flex; justify-content: center; align-items: flex-end; gap: 2px;
+    z-index: 15; pointer-events: none;
+  }
+  .pawn-3d {
+    width: clamp(13px, 2.9vw, 24px);
+    height: clamp(16px, 3.4vw, 28px);
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.65));
+    animation: pawnPop 0.25s ease;
+  }
+  @keyframes pawnPop {
+    0% { transform: translateY(-10px) scale(0.8); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* Center Table */
+  .center-table {
     grid-column: 2 / 11;
     grid-row: 2 / 11;
-    background: radial-gradient(circle, #c8eed4 0%, #9ad9b0 100%);
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255,255,255,0.22), transparent 55%),
+      linear-gradient(155deg, #1b5e40 0%, #0f3b28 65%, #092418 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 4% 3%;
+    padding: 3.5%;
     position: relative;
   }
-  .center-title {
-    background: linear-gradient(90deg, #0d2b1d, #1c5439, #0d2b1d);
-    color: var(--gold);
-    padding: 4px 14px;
-    border-radius: 20px;
-    border: 1.5px solid var(--gold);
-    font-size: clamp(0.7rem, 2.3vw, 1.25rem);
+  .center-badge {
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7c5605, #f5c84c, #7c5605);
+    color: #0b2016;
     font-weight: 700;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    font-size: clamp(0.72rem, 2.3vw, 1.25rem);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
   }
-  .turn-banner {
-    background: rgba(11, 30, 22, 0.85);
-    color: #fff;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: clamp(0.6rem, 1.8vw, 0.9rem);
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-
-  /* Dice */
-  .dice-box {
-    display: flex;
-    gap: 14px;
-    margin: 6px 0;
-  }
-  .die {
-    width: clamp(32px, 7.5vw, 54px);
-    height: clamp(32px, 7.5vw, 54px);
-    background: linear-gradient(145deg, #ffffff, #e2e2e2);
-    border-radius: 10px;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.4), inset 0 0 6px rgba(0,0,0,0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: clamp(1.3rem, 3.8vw, 2.2rem);
-    color: #111;
-    transition: transform 0.2s;
-  }
-  .die.rolling { animation: shake 0.45s linear infinite; }
-  @keyframes shake {
-    0% { transform: rotate(0deg) scale(1.05); }
-    25% { transform: rotate(18deg) scale(1.1); }
-    50% { transform: rotate(-18deg) scale(1.05); }
-    75% { transform: rotate(12deg) scale(1.1); }
-    100% { transform: rotate(0deg) scale(1); }
+  .turn-chip {
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(245,200,76,0.45);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: clamp(0.62rem, 1.8vw, 0.92rem);
+    color: #fff5cc;
   }
 
-  .roll-btn {
-    background: linear-gradient(180deg, #f9d423, #d4a006);
-    color: #111;
-    border: 2px solid #fff;
-    border-radius: 25px;
-    padding: 7px 22px;
+  /* Real CSS 3D Dice */
+  .dice-stage {
+    display: flex;
+    gap: clamp(16px, 4.5vw, 38px);
+    perspective: 650px;
+    margin: 4px 0;
+  }
+  .cube-wrap {
+    width: clamp(38px, 8.2vw, 62px);
+    height: clamp(38px, 8.2vw, 62px);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(0.18, 0.89, 0.32, 1.22);
+  }
+  .cube-wrap.tumbling {
+    animation: cubeTumble 0.7s linear infinite;
+  }
+  @keyframes cubeTumble {
+    0% { transform: rotateX(0deg) rotateY(0deg) translateY(0); }
+    50% { transform: rotateX(210deg) rotateY(190deg) translateY(-10px); }
+    100% { transform: rotateX(360deg) rotateY(360deg) translateY(0); }
+  }
+  .face {
+    position: absolute; inset: 0;
+    border-radius: 11px;
+    background: radial-gradient(circle at 30% 25%, #ffffff, #e6e2d6 78%, #cbc4b2);
+    border: 1.5px solid #b5ad98;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.18);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 16%;
+    backface-visibility: hidden;
+  }
+  .pip { width: 100%; height: 100%; border-radius: 50%; background: #14221a; box-shadow: inset 0 1px 2px rgba(255,255,255,0.4); }
+  .face.red-pips .pip { background: #c0392b; }
+
+  .roll-cta {
+    border: 2px solid #fff3c4;
+    border-radius: 999px;
+    padding: 7px 24px;
     font-size: clamp(0.75rem, 2.2vw, 1.05rem);
     font-weight: 700;
+    color: #0b2016;
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.35);
-    transition: transform 0.1s;
+    background: linear-gradient(180deg, #ffe27a, #d99b00);
+    box-shadow: 0 5px 0 #7c5605, 0 10px 20px rgba(0,0,0,0.45);
   }
-  .roll-btn:active { transform: scale(0.95); }
-  .roll-btn:disabled { background: #7f8c8d; color: #ddd; cursor: not-allowed; }
+  .roll-cta:active { transform: translateY(3px); }
+  .roll-cta:disabled { opacity: 0.55; cursor: not-allowed; }
 
-  .log-box {
+  .feed {
     width: 96%;
-    max-height: 28%;
+    max-height: 24%;
     overflow-y: auto;
-    background: rgba(11, 30, 22, 0.86);
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: clamp(0.55rem, 1.6vw, 0.78rem);
-    color: #e2f5e9;
-    border: 1px solid rgba(241,196,15,0.3);
-  }
-  .log-box div { margin-bottom: 2px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 1px; }
-
-  /* Controls & Players below board */
-  .dashboard {
-    width: 100%;
-    max-width: 720px;
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .players-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .player-card {
-    background: var(--panel);
-    border: 1.5px solid rgba(255,255,255,0.15);
+    background: rgba(5, 16, 11, 0.78);
+    border: 1px solid rgba(245,200,76,0.28);
     border-radius: 10px;
-    padding: 8px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    padding: 5px 8px;
+    font-size: clamp(0.56rem, 1.5vw, 0.78rem);
+    color: #dcfce7;
   }
-  .player-card.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(241,196,15,0.35); }
-  .player-card.bankrupt { opacity: 0.45; }
-  .p-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; margin-right: 6px; display: inline-block; }
-  .p-name { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; }
-  .p-money { color: #2ecc71; font-weight: 700; font-size: 0.9rem; }
-  .p-props { font-size: 0.75rem; color: #b7d1c2; }
 
-  .action-bar {
+  /* Bottom Panels */
+  .panels {
+    width: 100%;
+    max-width: 780px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
   }
-  .act-btn {
-    background: linear-gradient(180deg, #1b4332, #0d261c);
-    border: 1px solid var(--border);
-    color: var(--gold);
+  .p-card {
+    background: linear-gradient(160deg, rgba(22,58,42,0.94), rgba(9,26,18,0.96));
+    border: 1.5px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .p-card.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,200,76,0.35); }
+  .p-name { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; }
+  .p-cash { font-weight: 700; color: #4ade80; font-size: 0.95rem; }
+  .p-meta { font-size: 0.75rem; color: #b7d8c5; }
+
+  .dock {
+    width: 100%; max-width: 780px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .dock-btn {
     padding: 8px 4px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(245,200,76,0.4);
+    background: linear-gradient(180deg, #1d4e38, #0d261b);
+    color: var(--gold);
+    font-weight: 700; font-size: 0.82rem;
     cursor: pointer;
   }
-  .act-btn:hover { background: #265c45; }
 
-  /* Setup Modal */
-  #setupModal {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 15, 10, 0.92);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    padding: 16px;
+  /* Lobby Modal */
+  #lobby {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(4, 14, 10, 0.92);
+    display: grid; place-items: center; padding: 14px;
   }
-  .modal-card {
-    background: #102a1f;
+  .lobby-box {
+    width: min(94vw, 400px);
+    background: linear-gradient(160deg, #153c2b, #081811);
     border: 2px solid var(--gold);
-    border-radius: 16px;
-    padding: 20px;
-    width: 100%;
-    max-width: 380px;
-    text-align: center;
+    border-radius: 18px; padding: 20px;
   }
-  .modal-card h2 { color: var(--gold); margin-bottom: 12px; }
-  .modal-card label { display: block; text-align: left; font-size: 0.9rem; margin: 10px 0 4px; color: #d0e8d8; }
-  .modal-card select, .modal-card input {
-    width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
-    background: #0b1e16; color: #fff; font-size: 0.95rem;
+  .lobby-box h2 { color: var(--gold); text-align: center; margin-bottom: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.86rem; color: #cfe8d9; margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid rgba(245,200,76,0.35); background: #071912; color: #fff;
   }
-  .start-btn {
-    width: 100%; margin-top: 16px; padding: 10px;
-    background: linear-gradient(180deg, #f9d423, #d4a006);
-    border: none; border-radius: 10px; font-weight: 700; font-size: 1.05rem; cursor: pointer;
+  .start-cta {
+    width: 100%; padding: 10px; border: none; border-radius: 11px;
+    font-weight: 700; font-size: 1.02rem; cursor: pointer; color: #091d14;
+    background: linear-gradient(180deg, #ffe27a, #d99b00);
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🎲 ধনী হবার মজার খেলা</h1>
-  <div class="header-btns">
-    <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊 সাউন্ড</button>
-    <button class="icon-btn" onclick="location.reload()">🔄 নতুন খেলা</button>
+<div class="topbar">
+  <div class="brand">
+    <span>🎲 ধনী হবার মজার খেলা</span>
+    <span class="room-pill" id="roomPill">রুম: LOCAL</span>
   </div>
-</header>
+  <div class="top-actions">
+    <button class="chip-btn" id="micBtn" onclick="toggleVoice()">🎙️ কথা বলুন</button>
+    <button class="chip-btn" id="sfxBtn" onclick="toggleSfx()">🔊 সাউন্ড</button>
+    <button class="chip-btn" onclick="location.reload()">🔄 নতুন রুম</button>
+  </div>
+</div>
 
-<!-- Floating Top Buy/Skip Popup -->
+<!-- Top Floating Buy/Skip Popup -->
 <div id="buyPopup">
-  <div class="popup-head">
-    <div class="popup-color" id="popColor">🏝️</div>
-    <div class="popup-info">
-      <h3 id="popName">কক্সবাজার</h3>
-      <p id="popDesc">দাম: ৳২৪০ | ভাড়া: ৳২০</p>
+  <div class="pop-row">
+    <div class="pop-art" id="popArt"></div>
+    <div>
+      <div class="pop-title" id="popTitle">জায়গা</div>
+      <div class="pop-sub" id="popSub">দাম: ৳০ | ভাড়া: ৳০</div>
     </div>
   </div>
-  <div class="popup-actions">
-    <button class="btn-buy" id="popBuyBtn">ক্রয় করুন</button>
-    <button class="btn-skip" id="popSkipBtn">স্কিপ</button>
+  <div class="pop-btns">
+    <button class="btn-buy" id="popBuy">✅ ক্রয়</button>
+    <button class="btn-skip" id="popSkip">⏭️ স্কিপ</button>
   </div>
 </div>
 
-<!-- Setup Modal -->
-<div id="setupModal">
-  <div class="modal-card">
-    <h2>🎮 খেলা শুরু করুন</h2>
-    <label>মোট খেলোয়াড় সংখ্যা</label>
-    <select id="playerCount">
-      <option value="2">২ জন (আপনি + ১ বট)</option>
-      <option value="3">৩ জন (আপনি + ২ বট)</option>
-      <option value="4" selected>৪ জন (আপনি + ৩ বট)</option>
-    </select>
-    <label>আপনার নাম</label>
-    <input type="text" id="myName" value="আপনি" />
-    <label>মোড</label>
-    <select id="gameMode">
-      <option value="bot">বটের সাথে খেলুন</option>
-      <option value="pass">একই ফোনে বন্ধুদের সাথে</option>
-    </select>
-    <button class="start-btn" onclick="startGame()">খেলা শুরু!</button>
-  </div>
-</div>
-
-<!-- Game Board -->
-<div class="board-wrap" id="board">
-  <div class="center-area">
-    <div class="center-title">ধনী হবার মজার খেলা</div>
-    <div class="turn-banner" id="turnBanner">অপেক্ষা করুন...</div>
-    <div class="dice-box">
-      <div class="die" id="die1">⚄</div>
-      <div class="die" id="die2">⚂</div>
+<!-- Lobby -->
+<div id="lobby">
+  <div class="lobby-box">
+    <h2>🏰 লবি ও মাল্টিপ্লেয়ার</h2>
+    <div class="field">
+      <label>আপনার নাম</label>
+      <input id="inpName" value="আপনি" />
     </div>
-    <button class="roll-btn" id="rollBtn" onclick="rollDice()">🎲 চাল দিন</button>
-    <div class="log-box" id="logBox"></div>
+    <div class="field">
+      <label>রুম কোড (একই কোডে অন্য ট্যাবে মাল্টিপ্লেয়ার)</label>
+      <input id="inpRoom" value="DHAKA26" />
+    </div>
+    <div class="field">
+      <label>খেলার ধরন</label>
+      <select id="inpMode">
+        <option value="bot">বটের সাথে (৪ জন)</option>
+        <option value="multi">মাল্টিপ্লেয়ার রুম (ট্যাব সিংক + পাস-অ্যান্ড-প্লে)</option>
+      </select>
+    </div>
+    <button class="start-cta" onclick="initGame()">খেলা শুরু করুন</button>
   </div>
 </div>
 
-<!-- Dashboard -->
-<div class="dashboard">
-  <div class="players-grid" id="playersGrid"></div>
-  <div class="action-bar">
-    <button class="act-btn" onclick="manageProperty('build')">🏠 বাড়ি নির্মাণ</button>
-    <button class="act-btn" onclick="manageProperty('mortgage')">🏦 বন্ধক রাখুন</button>
-    <button class="act-btn" onclick="showMyProps()">📜 আমার জমি</button>
-    <button class="act-btn" onclick="sendChat()">💬 রিঅ্যাকশন</button>
+<!-- 3D-Styled Board -->
+<div class="board-frame">
+  <div class="board" id="board">
+    <div class="center-table">
+      <div class="center-badge">ধনী হবার মজার খেলা</div>
+      <div class="turn-chip" id="turnChip">প্রস্তুত হচ্ছে...</div>
+      <div class="dice-stage">
+        <div class="cube-wrap" id="cube1"></div>
+        <div class="cube-wrap" id="cube2"></div>
+      </div>
+      <button class="roll-cta" id="rollBtn" onclick="rollDice()">🎲 ছক্কা চালুন</button>
+      <div class="feed" id="feed"></div>
+    </div>
   </div>
+</div>
+
+<div class="panels" id="panels"></div>
+
+<div class="dock">
+  <button class="dock-btn" onclick="manageProp('build')">🏠 বাড়ি</button>
+  <button class="dock-btn" onclick="manageProp('mortgage')">🏦 বন্ধক</button>
+  <button class="dock-btn" onclick="showAssets()">📜 জমি</button>
+  <button class="dock-btn" onclick="quickSay('😎 ভাড়া প্রস্তুত রাখুন!')">💬 চ্যাট</button>
+  <button class="dock-btn" onclick="speakLast()">🗣️ ভয়েস</button>
 </div>
 
 <script>
-// ৪০টি ঘরের সম্পূর্ণ ডেটা (বাংলাদেশের পর্যটন স্থান + ঢাকার প্রিমিয়াম এলাকা)
-const spaces = [
-  { id: 0, name: "যাত্রা শুরু", type: "start", icon: "🏁", price: 0, rent: 0, color: null },
-  { id: 1, name: "জাফলং", type: "property", icon: "🏞️", price: 60, rent: 4, color: "#8B4513" },
-  { id: 2, name: "ভাগ্য পরীক্ষা", type: "chest", icon: "📦", price: 0, rent: 0, color: null },
-  { id: 3, name: "বিছানাকান্দি", type: "property", icon: "⛰️", price: 60, rent: 6, color: "#8B4513" },
-  { id: 4, name: "আয়কর", type: "tax", icon: "💰", price: 200, rent: 0, color: null },
-  { id: 5, name: "সিলেট স্টেশন", type: "station", icon: "🚆", price: 200, rent: 25, color: "#2c3e50" },
-  { id: 6, name: "রাতারগুল", type: "property", icon: "🛶", price: 100, rent: 8, color: "#3498db" },
-  { id: 7, name: "সুযোগ গ্রহণ", type: "chance", icon: "❓", price: 0, rent: 0, color: null },
-  { id: 8, name: "শ্রীমঙ্গল", type: "property", icon: "🍵", price: 100, rent: 8, color: "#3498db" },
-  { id: 9, name: "টাঙ্গুয়ার হাওর", type: "property", icon: "🚤", price: 120, rent: 10, color: "#3498db" },
-  { id: 10, name: "জেল / পরিদর্শক", type: "jail", icon: "⛓️", price: 0, rent: 0, color: null },
+const SPACES = [
+  { id: 0, name: "যাত্রা শুরু", type: "start", price: 0, rent: 0, color: null, art: "flag" },
+  { id: 1, name: "জাফলং", type: "property", price: 60, rent: 4, color: "#8b4513", art: "river" },
+  { id: 2, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, rent: 0, color: null, art: "chest" },
+  { id: 3, name: "বিছানাকান্দি", type: "property", price: 60, rent: 6, color: "#8b4513", art: "hill" },
+  { id: 4, name: "আয়কর", type: "tax", price: 200, rent: 0, color: null, art: "tax" },
+  { id: 5, name: "সিলেট স্টেশন", type: "station", price: 200, rent: 25, color: "#1f2937", art: "train" },
+  { id: 6, name: "রাতারগুল", type: "property", price: 100, rent: 8, color: "#0ea5e9", art: "boat" },
+  { id: 7, name: "সুযোগ গ্রহণ", type: "chance", price: 0, rent: 0, color: null, art: "chance" },
+  { id: 8, name: "শ্রীমঙ্গল", type: "property", price: 100, rent: 8, color: "#0ea5e9", art: "tea" },
+  { id: 9, name: "টাঙ্গুয়ার হাওর", type: "property", price: 120, rent: 10, color: "#0ea5e9", art: "boat" },
+  { id: 10, name: "জেল / পরিদর্শক", type: "jail", price: 0, rent: 0, color: null, art: "jail" },
 
-  { id: 11, name: "কুয়াকাটা", type: "property", icon: "🌅", price: 140, rent: 12, color: "#e84393" },
-  { id: 12, name: "বিদ্যুৎ সুবিধা", type: "utility", icon: "💡", price: 150, rent: 0, color: "#f1c40f" },
-  { id: 13, name: "সুন্দরবন", type: "property", icon: "🐅", price: 140, rent: 12, color: "#e84393" },
-  { id: 14, name: "রাঙামাটি", type: "property", icon: "🌉", price: 160, rent: 14, color: "#e84393" },
-  { id: 15, name: "চট্টগ্রাম স্টেশন", type: "station", icon: "🚆", price: 200, rent: 25, color: "#2c3e50" },
-  { id: 16, name: "বান্দরবান", type: "property", icon: "🏔️", price: 180, rent: 16, color: "#e67e22" },
-  { id: 17, name: "ভাগ্য পরীক্ষা", type: "chest", icon: "📦", price: 0, rent: 0, color: null },
-  { id: 18, name: "নীলাচল", type: "property", icon: "☁️", price: 180, rent: 16, color: "#e67e22" },
-  { id: 19, name: "সাজেক ভ্যালি", type: "property", icon: "🏕️", price: 200, rent: 18, color: "#e67e22" },
-  { id: 20, name: "বিশ্রামাগার", type: "parking", icon: "🅿️", price: 0, rent: 0, color: null },
+  { id: 11, name: "কুয়াকাটা", type: "property", price: 140, rent: 12, color: "#ec4899", art: "beach" },
+  { id: 12, name: "বিদ্যুৎ সুবিধা", type: "utility", price: 150, rent: 0, color: "#eab308", art: "bulb" },
+  { id: 13, name: "সুন্দরবন", type: "property", price: 140, rent: 12, color: "#ec4899", art: "forest" },
+  { id: 14, name: "রাঙামাটি", type: "property", price: 160, rent: 14, color: "#ec4899", art: "hill" },
+  { id: 15, name: "চট্টগ্রাম স্টেশন", type: "station", price: 200, rent: 25, color: "#1f2937", art: "train" },
+  { id: 16, name: "বান্দরবান", type: "property", price: 180, rent: 16, color: "#f97316", art: "hill" },
+  { id: 17, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, rent: 0, color: null, art: "chest" },
+  { id: 18, name: "নীলাচল", type: "property", price: 180, rent: 16, color: "#f97316", art: "hill" },
+  { id: 19, name: "সাজেক ভ্যালি", type: "property", price: 200, rent: 18, color: "#f97316", art: "hill" },
+  { id: 20, name: "বিশ্রামাগার", type: "parking", price: 0, rent: 0, color: null, art: "park" },
 
-  { id: 21, name: "হিমছড়ি", type: "property", icon: "🌊", price: 220, rent: 20, color: "#e74c3c" },
-  { id: 22, name: "সুযোগ গ্রহণ", type: "chance", icon: "❓", price: 0, rent: 0, color: null },
-  { id: 23, name: "ইনানী বীচ", type: "property", icon: "🐚", price: 220, rent: 20, color: "#e74c3c" },
-  { id: 24, name: "কক্সবাজার", type: "property", icon: "🏖️", price: 240, rent: 22, color: "#e74c3c" },
-  { id: 25, name: "কক্সবাজার স্টেশন", type: "station", icon: "🚆", price: 200, rent: 25, color: "#2c3e50" },
-  { id: 26, name: "সেন্টমার্টিন", type: "property", icon: "🏝️", price: 260, rent: 24, color: "#f1c40f" },
-  { id: 27, name: "মহেশখালী", type: "property", icon: "⛵", price: 260, rent: 24, color: "#f1c40f" },
-  { id: 28, name: "পানি সুবিধা", type: "utility", icon: "💧", price: 150, rent: 0, color: "#00cec9" },
-  { id: 29, name: "খুলশী", type: "property", icon: "🏙️", price: 280, rent: 26, color: "#f1c40f" },
-  { id: 30, name: "সরাসরি জেলে", type: "gotojail", icon: "👮", price: 0, rent: 0, color: null },
+  { id: 21, name: "হিমছড়ি", type: "property", price: 220, rent: 20, color: "#ef4444", art: "beach" },
+  { id: 22, name: "সুযোগ গ্রহণ", type: "chance", price: 0, rent: 0, color: null, art: "chance" },
+  { id: 23, name: "ইনানী বীচ", type: "property", price: 220, rent: 20, color: "#ef4444", art: "beach" },
+  { id: 24, name: "কক্সবাজার", type: "property", price: 240, rent: 22, color: "#ef4444", art: "beach" },
+  { id: 25, name: "কক্সবাজার স্টেশন", type: "station", price: 200, rent: 25, color: "#1f2937", art: "train" },
+  { id: 26, name: "সেন্টমার্টিন", type: "property", price: 260, rent: 24, color: "#eab308", art: "beach" },
+  { id: 27, name: "মহেশখালী", type: "property", price: 260, rent: 24, color: "#eab308", art: "boat" },
+  { id: 28, name: "পানি সুবিধা", type: "utility", price: 150, rent: 0, color: "#06b6d4", art: "drop" },
+  { id: 29, name: "খুলশী", type: "property", price: 280, rent: 26, color: "#eab308", art: "tower" },
+  { id: 30, name: "সরাসরি জেলে", type: "gotojail", price: 0, rent: 0, color: null, art: "jail" },
 
-  { id: 31, name: "মিরপুর", type: "property", icon: "🏟️", price: 300, rent: 28, color: "#27ae60" },
-  { id: 32, name: "মতিঝিল", type: "property", icon: "🏦", price: 300, rent: 28, color: "#27ae60" },
-  { id: 33, name: "ভাগ্য পরীক্ষা", type: "chest", icon: "📦", price: 0, rent: 0, color: null },
-  { id: 34, name: "ধানমন্ডি", type: "property", icon: "🌳", price: 320, rent: 30, color: "#27ae60" },
-  { id: 35, name: "ঢাকা স্টেশন", type: "station", icon: "🚆", price: 200, rent: 25, color: "#2c3e50" },
-  { id: 36, name: "সুযোগ গ্রহণ", type: "chance", icon: "❓", price: 0, rent: 0, color: null },
-  { id: 37, name: "বনানী", type: "property", icon: "🏢", price: 350, rent: 38, color: "#192a56" },
-  { id: 38, name: "কর পরিশোধ", type: "tax", icon: "🧾", price: 100, rent: 0, color: null },
-  { id: 39, name: "গুলশান", type: "property", icon: "👑", price: 400, rent: 50, color: "#192a56" }
+  { id: 31, name: "মিরপুর", type: "property", price: 300, rent: 28, color: "#16a34a", art: "tower" },
+  { id: 32, name: "মতিঝিল", type: "property", price: 300, rent: 28, color: "#16a34a", art: "tower" },
+  { id: 33, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, rent: 0, color: null, art: "chest" },
+  { id: 34, name: "ধানমন্ডি", type: "property", price: 320, rent: 30, color: "#16a34a", art: "tower" },
+  { id: 35, name: "ঢাকা স্টেশন", type: "station", price: 200, rent: 25, color: "#1f2937", art: "train" },
+  { id: 36, name: "সুযোগ গ্রহণ", type: "chance", price: 0, rent: 0, color: null, art: "chance" },
+  { id: 37, name: "বনানী", type: "property", price: 350, rent: 38, color: "#1e3a8a", art: "tower" },
+  { id: 38, name: "কর পরিশোধ", type: "tax", price: 100, rent: 0, color: null, art: "tax" },
+  { id: 39, name: "গুলশান", type: "property", price: 400, rent: 50, color: "#1e3a8a", art: "crown" }
 ];
 
-const diceFaces = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-const playerColors = ["#e74c3c", "#3498db", "#f1c40f", "#9b59b6"];
-let players = [];
-let turn = 0;
-let soundOn = true;
-let isMoving = false;
-let gameMode = "bot";
-let audioCtx = null;
+const COLORS = ["#ef4444", "#3b82f6", "#f59e0b", "#a855f7"];
+const PIP_MAP = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+const CUBE_ROT = {
+  1: "rotateX(0deg) rotateY(0deg)",
+  2: "rotateX(0deg) rotateY(-90deg)",
+  3: "rotateX(-90deg) rotateY(0deg)",
+  4: "rotateX(90deg) rotateY(0deg)",
+  5: "rotateX(0deg) rotateY(90deg)",
+  6: "rotateX(0deg) rotateY(180deg)"
+};
 
-function playBeep(freq = 440, dur = 0.08) {
-  if (!soundOn) return;
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.frequency.value = freq;
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start();
-  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-  osc.stop(audioCtx.currentTime + dur);
-}
-function toggleSound() {
-  soundOn = !soundOn;
-  document.getElementById("soundBtn").textContent = soundOn ? "🔊 সাউন্ড" : "🔇 মিউট";
-}
+let players = [], turn = 0, busy = false, sfx = true, lastMsg = "";
+let channel = null, voiceStream = null, audioCtx = null;
 
-function getGridPos(i) {
-  if (i <= 10) return { row: 11, col: 11 - i };
-  if (i <= 20) return { row: 11 - (i - 10), col: 1 };
-  if (i <= 30) return { row: 1, col: 1 + (i - 20) };
-  return { row: 1 + (i - 30), col: 11 };
-}
-
-function buildBoard() {
-  const board = document.getElementById("board");
-  spaces.forEach(sp => {
-    sp.owner = null;
-    sp.houses = 0;
-    sp.mortgaged = false;
-    const pos = getGridPos(sp.id);
-    const el = document.createElement("div");
-    el.className = "tile" + (sp.id % 10 === 0 ? " corner" : "");
-    el.id = "tile-" + sp.id;
-    el.style.gridRow = pos.row;
-    el.style.gridColumn = pos.col;
-    el.onclick = () => showTileInfo(sp);
-
-    let html = "";
-    if (sp.color) html += `<div class="tile-bar" style="background:${sp.color}"></div>`;
-    html += `<div class="tile-icon">${sp.icon}</div>`;
-    html += `<div class="tile-name">${sp.name}</div>`;
-    if (sp.price > 0) html += `<div class="tile-price">৳${sp.price}</div>`;
-    html += `<div class="tokens-container" id="tokens-${sp.id}"></div>`;
-    el.innerHTML = html;
-    board.appendChild(el);
-  });
-}
-
-function startGame() {
-  const count = parseInt(document.getElementById("playerCount").value);
-  const myName = document.getElementById("myName").value.trim() || "আপনি";
-  gameMode = document.getElementById("gameMode").value;
-
-  const botNames = ["রহিম (বট)", "করিম (বট)", "তানভীর (বট)"];
-  players = [];
-  for (let i = 0; i < count; i++) {
-    players.push({
-      id: i,
-      name: i === 0 ? myName : (gameMode === "bot" ? botNames[i - 1] : `খেলোয়াড় ${i + 1}`),
-      isBot: gameMode === "bot" && i > 0,
-      color: playerColors[i],
-      money: 1500,
-      pos: 0,
-      jail: 0,
-      bankrupt: false
-    });
-  }
-  document.getElementById("setupModal").style.display = "none";
-  buildBoard();
-  renderAll();
-  addLog("খেলা শুরু হলো! সবার পুঁজি ৳১৫০০।");
-  updateTurnUI();
-}
-
-function addLog(msg) {
-  const box = document.getElementById("logBox");
-  const d = document.createElement("div");
-  d.textContent = "• " + msg;
-  box.prepend(d);
-}
-
-function renderAll() {
-  // Tokens & Owner badges
-  spaces.forEach(sp => {
-    const tc = document.getElementById("tokens-" + sp.id);
-    if (tc) tc.innerHTML = "";
-    const tile = document.getElementById("tile-" + sp.id);
-    tile.querySelectorAll(".owner-badge, .houses-row, .mortgaged-ribbon").forEach(n => n.remove());
-
-    if (sp.owner !== null) {
-      const owner = players[sp.owner];
-      tile.style.border = `2.5px solid ${owner.color}`;
-      tile.style.boxShadow = `inset 0 0 8px ${owner.color}88`;
-      const badge = document.createElement("div");
-      badge.className = "owner-badge";
-      badge.style.background = owner.color;
-      badge.textContent = owner.name[0];
-      tile.appendChild(badge);
-    } else {
-      tile.style.border = "1px solid #2b4a38";
-      tile.style.boxShadow = "none";
-    }
-    if (sp.houses > 0) {
-      const h = document.createElement("div");
-      h.className = "houses-row";
-      h.textContent = sp.houses === 5 ? "🏨" : "🏠".repeat(sp.houses);
-      tile.appendChild(h);
-    }
-    if (sp.mortgaged) {
-      const m = document.createElement("div");
-      m.className = "mortgaged-ribbon";
-      m.textContent = "বন্ধক";
-      tile.appendChild(m);
-    }
-  });
-
-  players.forEach(p => {
-    if (p.bankrupt) return;
-    const tc = document.getElementById("tokens-" + p.pos);
-    if (tc) {
-      const t = document.createElement("div");
-      t.className = "token";
-      t.style.background = p.color;
-      tc.appendChild(t);
-    }
-  });
-
-  // Player Cards
-  const grid = document.getElementById("playersGrid");
-  grid.innerHTML = "";
-  players.forEach((p, idx) => {
-    const ownedCount = spaces.filter(s => s.owner === p.id).length;
-    const card = document.createElement("div");
-    card.className = "player-card" + (idx === turn ? " active" : "") + (p.bankrupt ? " bankrupt" : "");
-    card.innerHTML = `
-      <div>
-        <div class="p-name"><span class="p-dot" style="background:${p.color}"></span>${p.name}</div>
-        <div class="p-props">${p.bankrupt ? "দেউলিয়া" : `${ownedCount}টি সম্পত্তি ${p.jail > 0 ? "• জেলে" : ""}`}</div>
-      </div>
-      <div class="p-money">৳${p.money}</div>
-    `;
-    grid.appendChild(card);
-  });
-}
-
-function updateTurnUI() {
-  const p = players[turn];
-  document.getElementById("turnBanner").textContent = `${p.name}-এর পালা`;
-  const btn = document.getElementById("rollBtn");
-  btn.disabled = p.isBot || isMoving;
-  if (p.isBot && !p.bankrupt) {
-    setTimeout(() => rollDice(), 950);
-  }
-}
-
-function rollDice() {
-  if (isMoving) return;
-  const p = players[turn];
-  if (p.bankrupt) { nextTurn(); return; }
-
-  isMoving = true;
-  document.getElementById("rollBtn").disabled = true;
-  const d1El = document.getElementById("die1");
-  const d2El = document.getElementById("die2");
-  d1El.classList.add("rolling");
-  d2El.classList.add("rolling");
-  playBeep(320, 0.15);
-
-  setTimeout(() => {
-    d1El.classList.remove("rolling");
-    d2El.classList.remove("rolling");
-    const d1 = Math.floor(Math.random() * 6) + 1;
-    const d2 = Math.floor(Math.random() * 6) + 1;
-    d1El.textContent = diceFaces[d1];
-    d2El.textContent = diceFaces[d2];
-    const total = d1 + d2;
-    addLog(`${p.name} ${d1} + ${d2} = ${total} চালল।`);
-
-    if (p.jail > 0) {
-      if (d1 === d2 || p.jail === 1) {
-        p.jail = 0;
-        addLog(`${p.name} জেল থেকে মুক্তি পেল!`);
-      } else {
-        p.jail--;
-        addLog(`${p.name} এখনো জেলে আছে।`);
-        isMoving = false;
-        nextTurn();
-        return;
-      }
-    }
-
-    moveStepByStep(p, total, () => handleLanding(p, spaces[p.pos], total));
-  }, 650);
-}
-
-function moveStepByStep(player, steps, done) {
-  let moved = 0;
-  const interval = setInterval(() => {
-    player.pos = (player.pos + 1) % 40;
-    if (player.pos === 0) {
-      player.money += 200;
-      addLog(`${player.name} যাত্রা শুরু অতিক্রম করে ৳২০০ পেল!`);
-    }
-    playBeep(520, 0.05);
-    renderAll();
-    moved++;
-    if (moved >= steps) {
-      clearInterval(interval);
-      setTimeout(done, 250);
-    }
-  }, 350);
-}
-
-function handleLanding(p, sp, rollTotal) {
-  if (sp.type === "start") {
-    p.money += 200;
-    addLog(`${p.name} যাত্রা শুরুতে থেমে অতিরিক্ত ৳২০০ পেল!`);
-  } else if (sp.type === "tax") {
-    p.money -= sp.price;
-    addLog(`${p.name} ${sp.name} বাবদ ৳${sp.price} দিল।`);
-  } else if (sp.type === "gotojail") {
-    p.pos = 10;
-    p.jail = 2;
-    addLog(`${p.name} সরাসরি জেলে গেল!`);
-  } else if (sp.type === "chance" || sp.type === "chest") {
-    const bonus = Math.random() > 0.45 ? 100 : -60;
-    p.money += bonus;
-    addLog(`${p.name} (${sp.name}): ${bonus > 0 ? `৳${bonus} পেল!` : `৳${-bonus} জরিমানা দিল!`}`);
-  } else if (["property", "station", "utility"].includes(sp.type)) {
-    if (sp.owner === null) {
-      if (p.isBot) {
-        if (p.money >= sp.price + 100) {
-          p.money -= sp.price;
-          sp.owner = p.id;
-          addLog(`${p.name} ৳${sp.price} দিয়ে ${sp.name} কিনল।`);
-        }
-      } else if (p.money >= sp.price) {
-        showBuyPopup(p, sp);
-        return; // Wait for button click
-      }
-    } else if (sp.owner !== p.id && !sp.mortgaged) {
-      const owner = players[sp.owner];
-      let rent = sp.type === "utility" ? rollTotal * 5 : sp.rent + (sp.houses * 30);
-      p.money -= rent;
-      owner.money += rent;
-      addLog(`${p.name} ${sp.name}-এর ভাড়া হিসেবে ${owner.name}-কে ৳${rent} দিল।`);
-    }
-  }
-
-  checkBankrupt(p);
-  renderAll();
-  isMoving = false;
-  nextTurn();
-}
-
-function showBuyPopup(p, sp) {
-  const pop = document.getElementById("buyPopup");
-  document.getElementById("popColor").textContent = sp.icon;
-  document.getElementById("popColor").style.background = sp.color || "#1e4d37";
-  document.getElementById("popName").textContent = sp.name;
-  document.getElementById("popDesc").textContent = `দাম: ৳${sp.price} | ভাড়া: ৳${sp.rent}`;
-  pop.classList.add("show");
-
-  document.getElementById("popBuyBtn").onclick = () => {
-    p.money -= sp.price;
-    sp.owner = p.id;
-    addLog(`${p.name} ৳${sp.price} দিয়ে ${sp.name} কিনল!`);
-    playBeep(700, 0.12);
-    pop.classList.remove("show");
-    renderAll();
-    isMoving = false;
-    nextTurn();
-  };
-  document.getElementById("popSkipBtn").onclick = () => {
-    addLog(`${p.name} ${sp.name} কেনা স্কিপ করল।`);
-    pop.classList.remove("show");
-    isMoving = false;
-    nextTurn();
-  };
-}
-
-function checkBankrupt(p) {
-  if (p.money < 0) {
-    p.bankrupt = true;
-    spaces.filter(s => s.owner === p.id).forEach(s => { s.owner = null; s.houses = 0; s.mortgaged = false; });
-    addLog(`⚠️ ${p.name} দেউলিয়া হয়ে খেলা থেকে বাদ পড়েছে!`);
-  }
-}
-
-function nextTurn() {
-  const alive = players.filter(p => !p.bankrupt);
-  if (alive.length === 1) {
-    addLog(`🏆 অভিনন্দন! ${alive[0].name} খেলায় জিতেছে!`);
-    document.getElementById("turnBanner").textContent = `🏆 বিজয়ী: ${alive[0].name}`;
-    return;
-  }
-  do { turn = (turn + 1) % players.length; } while (players[turn].bankrupt);
-  renderAll();
-  updateTurnUI();
-}
-
-function manageProperty(action) {
-  const p = players[turn];
-  if (p.isBot) return;
-  const mine = spaces.filter(s => s.owner === p.id);
-  if (mine.length === 0) return alert("আপনার এখনো কোনো জমি নেই!");
-  const names = mine.map((s, i) => `${i + 1}. ${s.name} (৳${s.price})`).join("\n");
-  const idx = parseInt(prompt(`${action === "build" ? "বাড়ি নির্মাণ (খরচ ৳১০০)" : "বন্ধক/মুক্ত"} করতে নম্বর লিখুন:\n${names}`)) - 1;
-  const sp = mine[idx];
-  if (!sp) return;
-  if (action === "build" && sp.type === "property" && sp.houses < 5 && p.money >= 100 && !sp.mortgaged) {
-    p.money -= 100; sp.houses++;
-    addLog(`${p.name} ${sp.name}-এ বাড়ি নির্মাণ করল!`);
-  } else if (action === "mortgage") {
-    const val = Math.floor(sp.price / 2);
-    if (!sp.mortgaged) { sp.mortgaged = true; p.money += val; addLog(`${p.name} ${sp.name} বন্ধক রেখে ৳${val} নিল।`); }
-    else if (p.money >= val) { sp.mortgaged = false; p.money -= val; addLog(`${p.name} ${sp.name} বন্ধক ছাড়িয়ে নিল।`); }
-  }
-  renderAll();
-}
-
-function showMyProps() {
-  const p = players[turn];
-  const mine = spaces.filter(s => s.owner === p.id).map(s => `${s.icon} ${s.name}`).join("\n");
-  alert(mine ? `${p.name}-এর সম্পত্তি:\n${mine}` : "কোনো সম্পত্তি নেই।");
-}
-
-function showTileInfo(sp) {
-  const owner = sp.owner !== null ? players[sp.owner].name : "খালি";
-  alert(`${sp.icon} ${sp.name}\nদাম: ৳${sp.price}\nমালিক: ${owner}`);
-}
-
-function sendChat() {
-  const msgs = ["😎 আমিই জিতবো!", "😂 হায় হায় ভাড়া!", "🔥 দারুণ চাল!", "🙏 মাফ করে দাও!"];
-  const pick = msgs[Math.floor(Math.random() * msgs.length)];
-  addLog(`${players[turn].name}: ${pick}`);
-}
-</script>
-</body>
-</html>
+function artSVG(kind) {
+  const map = {
+    beach: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="22" fill="#7dd3fc"/><rect y="22" width="36" height="14" fill="#fde68a"/><circle cx="28" cy="9" r="5" fill="#facc15"/><path d="M4 22 Q12 16 20 22 T36 22" fill="#0284c7"/></svg>`,
+    hill: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#bae6fd"/><polygon points="2,34 15,12 28,34" fill="#15803d"/><polygon points="14,34 25,16 35,34" fill="#166534"/></svg>`,
+    tower: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#dbeafe"/><rect x="7" y="10" width="9" height="24" rx="2" fill="#2563eb"/><rect x="19" y="5" width="11" height="29" rx="2" fill="#1e3a8a"/></svg>`,
+    forest: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#dcfce7"/><circle cx="11" cy="21" r="8" fill="#166534"/><circle cx=
