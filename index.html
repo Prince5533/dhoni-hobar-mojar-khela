@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ধনী হবার মজার খেলা | Bangla Monopoly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt: #a9e5b2;
+      --felt-dark: #85cf91;
+      --board-bg: #111827;
+      --tile-bg: #e7f6ea;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0%, #0b0f14 100%);
+      color: #f9fafb;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Board Grid 11x11 */
+    .monopoly-board {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(9, 1fr) 1.5fr;
+      grid-template-rows: 1.5fr repeat(9, 1fr) 1.5fr;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 4px solid #1e293b;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      position: relative;
+      user-select: none;
+    }
+    .tile {
+      background: var(--tile-bg);
+      color: #111827;
+      border: 1px solid #374151;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .tile:active {
+      filter: brightness(0.92);
+    }
+    .tile.mortgaged {
+      background: #cbd5e1 !important;
+      opacity: 0.75;
+    }
+    .color-bar {
+      width: 100%;
+      height: 18%;
+      min-height: 6px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+    .tile-left .color-bar, .tile-right .color-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 18%;
+      height: 100%;
+      flex-direction: column;
+      border-bottom: none;
+    }
+    .tile-left .color-bar {
+      right: 0;
+      border-left: 1px solid #1f2937;
+    }
+    .tile-right .color-bar {
+      left: 0;
+      border-right: 1px solid #1f2937;
+    }
+    .tile-top .color-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-bottom: none;
+      border-top: 1px solid #1f2937;
+    }
+    .tile-name {
+      font-weight: 700;
+      font-size: clamp(6px, 1.35vw, 10px);
+      line-height: 1.1;
+      padding: 1px 2px;
+      z-index: 2;
+      word-break: break-word;
+    }
+    .tile-price {
+      font-weight: 700;
+      font-size: clamp(5.5px, 1.2vw, 9px);
+      color: #1f2937;
+      z-index: 2;
+      padding-bottom: 1px;
+    }
+    .tile-left .tile-content {
+      padding-right: 20%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      width: 100%;
+    }
+    .tile-right .tile-content {
+      padding-left: 20%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      width: 100%;
+    }
+    .tile-top .tile-content {
+      padding-bottom: 20%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      width: 100%;
+    }
+    .tile-bottom .tile-content {
+      padding-top: 2%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 82%;
+      width: 100%;
+    }
+    .owner-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      border: 1px solid #fff;
+      box-shadow: 0 0 4px rgba(0,0,0,0.6);
+      z-index: 5;
+      top: 2px;
+      left: 2px;
+    }
+    .house-dot {
+      width: 5px;
+      height: 5px;
+      background: #16a34a;
+      border: 0.5px solid #fff;
+      border-radius: 1px;
+    }
+    .hotel-dot {
+      width: 7px;
+      height: 7px;
+      background: #dc2626;
+      border: 0.5px solid #fff;
+      border-radius: 2px;
+    }
+    .tokens-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+      z-index: 10;
+      padding: 2px;
+    }
+    .player-token {
+      width: clamp(11px, 2.3vw, 18px);
+      height: clamp(11px, 2.3vw, 18px);
+      border-radius: 9999px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(7px, 1.4vw, 10px);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* Center Felt */
+    .board-center {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: radial-gradient(circle at center, #c8f5cf 0%, #8ed89a 65%, #67bc76 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+      border: 2px solid #1f2937;
+    }
+    .center-banner {
+      position: absolute;
+      transform: rotate(-32deg);
+      background: linear-gradient(90deg, rgba(16, 85, 42, 0.22), rgba(255, 255, 255, 0.3), rgba(16, 85, 42, 0.22));
+      border: 2px solid rgba(15, 76, 36, 0.35);
+      color: #064e3b;
+      font-weight: 800;
+      font-size: clamp(14px, 3.6vw, 30px);
+      letter-spacing: 1px;
+      padding: 6px 28px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.08);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .card-deck {
+      position: absolute;
+      width: clamp(58px, 13vw, 110px);
+      height: clamp(36px, 8vw, 66px);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(7px, 1.5vw, 12px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+      border: 2px solid rgba(255,255,255,0.75);
+      pointer-events: none;
+      text-align: center;
+      padding: 2px;
+    }
+    .deck-chest {
+      top: 16%;
+      left: 10%;
+      transform: rotate(-32deg);
+      background: linear-gradient(135deg, #db2777, #9d174d);
+      color: #fff;
+    }
+    .deck-chance {
+      bottom: 16%;
+      right: 10%;
+      transform: rotate(-32deg);
+      background: linear-gradient(135deg, #166534, #052e16);
+      color: #fff;
+    }
+    /* Dice Styling */
+    .dice-box {
+      width: clamp(32px, 6.8vw, 52px);
+      height: clamp(32px, 6.8vw, 52px);
+      background: linear-gradient(145deg, #ffffff, #e5e7eb);
+      border-radius: 10px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.35), inset 0 -3px 0 #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 5px;
+      gap: 2px;
+    }
+    .dice-rolling {
+      animation: diceSpin 0.45s ease-in-out infinite;
+    }
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(15deg) scale(1.1); }
+      50% { transform: rotate(-15deg) scale(1.05); }
+      75% { transform: rotate(10deg) scale(1.12); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .pip {
+      background: #111827;
+      border-radius: 9999px;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+    .pip.on {
+      opacity: 1;
+    }
+    .roll-btn {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #111827;
+      font-weight: 800;
+      border: 2px solid #fef08a;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .roll-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .roll-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .roll-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .action-btn {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid #475569;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      transition: all 0.15s ease;
+    }
+    .action-btn:hover:not(:disabled) {
+      border-color: #eab308;
+      color: #fef08a;
+    }
+    .action-btn.primary {
+      background: linear-gradient(180deg, #a16207 0%, #713f12 100%);
+      border-color: #facc15;
+      color: #fef9c3;
+    }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-3xl px-3 py-2.5 flex items-center justify-between bg-[#14191f] border-b border-gray-800 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-700 flex items-center justify-center text-lg shadow-lg border border-amber-300/60">🎲</div>
+      <div>
+        <h1 class="text-base sm:text-xl font-extrabold text-amber-300 leading-tight">ধনী হবার মজার খেলা</h1>
+        <p class="text-[10px] sm:text-xs text-emerald-300/80">বাংলাদেশ পর্যটন ও ঢাকা সংস্করণ</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="soundToggleBtn" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm" title="সাউন্ড চালু/বন্ধ">🔊</button>
+      <button id="newGameBtn" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold border border-emerald-500">নতুন খেলা</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-3xl px-1.5 sm:px-3 pt-2 pb-28 flex flex-col gap-2.5">
+
+    <!-- Board Wrapper -->
+    <div class="w-full flex justify-center">
+      <div id="board" class="monopoly-board">
+        <!-- Center Felt Area -->
+        <div class="board-center">
+          <div class="center-banner">ধনী হবার মজার খেলা</div>
+          <div class="card-deck deck-chest">
+            <div>ভাগ্য পরীক্ষা</div>
+            <div class="text-xs opacity-90">🎁</div>
+          </div>
+          <div class="card-deck deck-chance">
+            <div>সুযোগ গ্রহণ</div>
+            <div class="text-xs opacity-90">❓</div>
+          </div>
+
+          <!-- Active Turn Pill -->
+          <div id="turnPill" class="absolute top-2.5 z-20 px-3 py-1 rounded-full bg-gray-900/85 border border-amber-400/60 text-white text-[10px] sm:text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+            <span id="turnText">আপনার পালা</span>
+          </div>
+
+          <!-- Dice + Roll Button -->
+          <div class="z-20 flex flex-col items-center gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div id="dice1" class="dice-box"></div>
+              <div id="dice2" class="dice-box"></div>
+            </div>
+            <button id="rollBtn" class="roll-btn px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm">
+              চালুন / Roll Dice
+            </button>
+            <button id="endTurnBtn" class="hidden px-4 py-1.5 rounded-xl bg-gray-900/90 text-amber-300 border border-amber-400 text-xs font-bold shadow-lg hover:bg-gray-800">
+              পালা শেষ করুন ⏭️
+            </button>
+            <button id="payJailBtn" class="hidden px-3 py-1 rounded-xl bg-red-700 text-white border border-red-400 text-[11px] font-bold shadow-lg hover:bg-red-600">
+              ৳৫০ জরিমানা দিয়ে জেল থেকে বের হন
+            </button>
+          </div>
+        </div>
+        <!-- 40 Tiles injected by JS -->
+      </div>
+    </div>
+
+    <!-- Live Logs Section -->
+    <section class="w-full bg-[#14191f] rounded-2xl border border-gray-800 p-2.5">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-xs font-bold text-gray-300 flex items-center gap-1.5">📜 খেলার বিবরণ (Logs)</span>
+        <label class="flex items-center gap-1.5 text-[11px] text-gray-400 cursor-pointer">
+          <span>দেখুন</span>
+          <input id="logsToggle" type="checkbox" checked class="accent-amber-400 w-3.5 h-3.5" />
+        </label>
+      </div>
+      <div id="logsContainer" class="max-h-28 overflow-y-auto flex flex-col gap-1 pr-1 text-xs">
+        <!-- Logs injected here -->
+      </div>
+    </section>
+
+    <!-- Players Panel -->
+    <section class="w-full bg-[#14191f] rounded-2xl border border-gray-800 p-2.5">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs sm:text-sm font-bold text-amber-300">খেলোয়াড়বৃন্দ (Players)</h2>
+        <span class="text-[11px] text-gray-400">শুরু: ৳১,৫০০</span>
+      </div>
+      <div id="playersGrid" class="grid grid-cols-2 gap-2">
+        <!-- Player cards injected here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Action Bar -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bg-[#0e1318]/95 backdrop-blur border-t border-gray-800 px-2 py-2 flex justify-center">
+    <div class="w-full max-w-3xl grid grid-cols-4 gap-2">
+      <button id="buyBtn" class="action-btn primary py-2.5 rounded-xl text-xs sm:text-sm font-bold">ক্রয়</button>
+      <button id="mortgageBtn" class="action-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold">বন্ধক</button>
+      <button id="buildBtn" class="action-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold">নির্মাণ</button>
+      <button id="tradeBtn" class="action-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold">লেনদেন</button>
+    </div>
+  </footer>
+
+  <!-- Start Game Modal -->
+  <div id="startModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#182028] border border-amber-500/40 rounded-3xl p-5 shadow-2xl">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-1">🎲</div>
+        <h2 class="text-2xl font-extrabold text-amber-300">ধনী হবার মজার খেলা</h2>
+        <p class="text-xs text-emerald-300 mt-1">বাংলাদেশের জনপ্রিয় পর্যটন স্থান ও ঢাকার প্রিমিয়াম এলাকা</p>
+      </div>
+
+      <div class="space-y-3 mb-5">
+        <div class="text-xs font-bold text-gray-300">খেলোয়াড় সংখ্যা নির্বাচন করুন:</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-pcount="2" class="pcount-btn py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm font-bold">২ জন</button>
+          <button data-pcount="3" class="pcount-btn py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm font-bold">৩ জন</button>
+          <button data-pcount="4" class="pcount-btn py-2 rounded-xl bg-amber-500 text-gray-900 border border-amber-300 text-sm font-bold">৪ জন</button>
+        </div>
+
+        <div id="playerSetupList" class="space-y-2 mt-3">
+          <!-- Setup rows -->
+        </div>
+      </div>
+
+      <button id="startPlayBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 text-gray-900 font-extrabold text-base shadow-lg hover:brightness-105">
+        খেলা শুরু করুন 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- Generic Action / Info Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#182028] border border-gray-700 rounded-3xl p-4 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-700 pb-2 mb-3">
+        <h3 id="modalTitle" class="text-base font-extrabold text-amber-300">তথ্য</h3>
+        <button id="closeModalBtn" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold">✕</button>
+      </div>
+      <div id="modalBody" class="overflow-y-auto text-sm text-gray-200 space-y-2 pr-1"></div>
+      <div id="modalFooter" class="mt-3 pt-2 border-t border-gray-700 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // ১. বোর্ডের ৪০টি ঘরের ডেটা (ঢাকা + পর্যটন এলাকা)
+    // ==============================
+    const GROUP_COLORS = {
+      brown: "#8B4513",
+      lightblue: "#38BDF8",
+      pink: "#EC4899",
+      orange: "#F97316",
+      red: "#EF4444",
+      yellow: "#EAB308",
+      green: "#16A34A",
+      darkblue: "#1E3A8A",
+      station: "#334155",
+      utility: "#0EA5E9"
+    };
+
+    const SPACES = [
+      { id: 0, name: "যাত্রা শুরু", type: "start", price: 0, icon: "🏁" },
+      { id: 1, name: "জাফলং", type: "property", group: "brown", price: 60, rent: [2, 10, 30, 90, 160, 250], houseCost: 50 },
+      { id: 2, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, icon: "🎁" },
+      { id: 3, name: "বিছানাকান্দি", type: "property", group: "brown", price: 60, rent: [4, 20, 60, 180, 320, 450], houseCost: 50 },
+      { id: 4, name: "আয়কর", type: "tax", price: 200, icon: "💸" },
+      { id: 5, name: "সিলেট স্টেশন", type: "station", group: "station", price: 200, rent: [25, 50, 100, 200], icon: "🚆" },
+      { id: 6, name: "রাতারগুল", type: "property", group: "lightblue", price: 100, rent: [6, 30, 90, 270, 400, 550], houseCost: 50 },
+      { id: 7, name: "সুযোগ গ্রহণ", type: "chance", price: 0, icon: "❓" },
+      { id: 8, name: "লালাখাল", type: "property", group: "lightblue", price: 100, rent: [6, 30, 90, 270, 400, 550], houseCost: 50 },
+      { id: 9, name: "শ্রীমঙ্গল", type: "property", group: "lightblue", price: 120, rent: [8, 40, 100, 300, 450, 600], houseCost: 50 },
+      { id: 10, name: "জেলের ভিতরে", type: "jail", price: 0, icon: "🏛️" },
+
+      { id: 11, name: "টাঙ্গুয়ার হাওর", type: "property", group: "pink", price: 140, rent: [10, 50, 150, 450, 625, 750], houseCost: 100 },
+      { id: 12, name: "বিদ্যুৎ সুবিধা", type: "utility", group: "utility", price: 150, icon: "💡" },
+      { id: 13, name: "কুয়াকাটা", type: "property", group: "pink", price: 140, rent: [10, 50, 150, 450, 625, 750], houseCost: 100 },
+      { id: 14, name: "সুন্দরবন", type: "property", group: "pink", price: 160, rent: [12, 60, 180, 500, 700, 900], houseCost: 100 },
+      { id: 15, name: "চট্টগ্রাম স্টেশন", type: "station", group: "station", price: 200, rent: [25, 50, 100, 200], icon: "🚆" },
+      { id: 16, name: "রাঙামাটি", type: "property", group: "orange", price: 180, rent: [14, 70, 200, 550, 750, 950], houseCost: 100 },
+      { id: 17, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, icon: "🎁" },
+      { id: 18, name: "বান্দরবান", type: "property", group: "orange", price: 180, rent: [14, 70, 200, 550, 750, 950], houseCost: 100 },
+      { id: 19, name: "সাজেক ভ্যালি", type: "property", group: "orange", price: 200, rent: [16, 80, 220, 600, 800, 1000], houseCost: 100 },
+      { id: 20, name: "বিশ্রামাগার", type: "parking", price: 0, icon: "🪑" },
+
+      { id: 21, name: "হিমছড়ি", type: "property", group: "red", price: 220, rent: [18, 90, 250, 700, 875, 1050], houseCost: 150 },
+      { id: 22, name: "সুযোগ গ্রহণ", type: "chance", price: 0, icon: "❓" },
+      { id: 23, name: "ইনানী বীচ", type: "property", group: "red", price: 220, rent: [18, 90, 250, 700, 875, 1050], houseCost: 150 },
+      { id: 24, name: "কক্সবাজার", type: "property", group: "red", price: 240, rent: [20, 100, 300, 750, 925, 1100], houseCost: 150 },
+      { id: 25, name: "কক্সবাজার স্টেশন", type: "station", group: "station", price: 200, rent: [25, 50, 100, 200], icon: "🚆" },
+      { id: 26, name: "সেন্টমার্টিন", type: "property", group: "yellow", price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150 },
+      { id: 27, name: "মহেশখালী", type: "property", group: "yellow", price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150 },
+      { id: 28, name: "পানি সুবিধা", type: "utility", group: "utility", price: 150, icon: "🚰" },
+      { id: 29, name: "খুলশী", type: "property", group: "yellow", price: 280, rent: [24, 120, 360, 850, 1025, 1200], houseCost: 150 },
+      { id: 30, name: "সরাসরি জেলে যাও", type: "gotojail", price: 0, icon: "👮" },
+
+      { id: 31, name: "মিরপুর", type: "property", group: "green", price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200 },
+      { id: 32, name: "মতিঝিল", type: "property", group: "green", price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200 },
+      { id: 33, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, icon: "🎁" },
+      { id: 34, name: "ধানমন্ডি", type: "property", group: "green", price: 320, rent: [28, 150, 450, 1000, 1200, 1400], houseCost: 200 },
+      { id: 35, name: "ঢাকা স্টেশন", type: "station", group: "station", price: 200, rent: [25, 50, 100, 200], icon: "🚆" },
+      { id: 36, name: "সুযোগ গ্রহণ", type: "chance", price: 0, icon: "❓" },
+      { id: 37, name: "বনানী", type: "property", group: "darkblue", price: 350, rent: [35, 175, 500, 1100, 1300, 1500], houseCost: 200 },
+      { id: 38, name: "কর পরিশোধ", type: "tax", price: 100, icon: "💰" },
+      { id: 39, name: "গুলশান", type: "property", group: "darkblue", price: 400, rent: [50, 200, 600, 1400, 1700, 2000], houseCost: 200 }
+    ];
+
+    const CHANCE_CARDS = [
+      { text: "যাত্রা শুরু ঘরে চলে যান এবং ৳৪০০ বোনাস নিন!", action: p => { moveTo(p, 0, true, 400); } },
+      { text: "সরাসরি কক্সবাজার ভ্রমণে যান!", action: p => { moveTo(p, 24, true, 200); } },
+      { text: "গুলশানে জরুরি মিটিং! সরাসরি গুলশান যান।", action: p => { moveTo(p, 39, true, 200); } },
+      { text: "ব্যাংক আপনাকে লভ্যাংশ হিসেবে ৳১৫০ দিয়েছে।", action: p => { addMoney(p, 150); } },
+      { text: "স্পিড লিমিট ভাঙার জরিমানা ৳৫০।", action: p => { chargeMoney(p, 50, "ব্যাংক"); } },
+      { text: "সরাসরি জেলে যান! যাত্রা শুরু পার হলেও টাকা পাবেন না।", action: p => { sendToJail(p); } },
+      { text: "৩ ঘর পিছিয়ে যান।", action: p => { p.pos = (p.pos - 3 + 40) % 40; renderTokens(); handleLanding(p, state.lastDiceSum); } }
+    ];
+
+    const CHEST_CARDS = [
+      { text: "ব্যাংকের ভুলে আপনি ৳২০০ বেশি পেয়েছেন!", action: p => { addMoney(p, 200); } },
+      { text: "ডাক্তারের ফি বাবদ ৳৫০ পরিশোধ করুন।", action: p => { chargeMoney(p, 50, "ব্যাংক"); } },
+      { text: "পর্যটন ব্যবসার লাভ থেকে ৳১০০ পেলেন।", action: p => { addMoney(p, 100); } },
+      { text: "জন্মদিন উপলক্ষে প্রতিটি খেলোয়াড়ের কাছ থেকে ৳২০ করে পেলেন!", action: p => {
+        state.players.forEach(other => {
+          if (other.id !== p.id && !other.bankrupt) {
+            chargeMoney(other, 20, p.name);
+            addMoney(p, 20);
+          }
+        });
+      }},
+      { text: "আয়কর রিটার্নে ভুল! জরিমানা ৳১০০।", action: p => { chargeMoney(p, 100, "ব্যাংক"); } },
+      { text: "সৌন্দর্য প্রতিযোগিতায় দ্বিতীয় হয়ে ৳৫০ পেলেন!", action: p => { addMoney(p, 50); } },
+      { text: "সরাসরি জেলে যান!", action: p => { sendToJail(p); } }
+    ];
+
+    const PLAYER_PRESETS = [
+      { name: "আপনি", color: "#ef4444", icon: "🦁", isBot: false },
+      { name: "সাকিব", color: "#3b82f6", icon: "🐯", isBot: true },
+      { name: "রাফি", color: "#eab308", icon: "🦅", isBot: true },
+      { name: "তানভীর", color: "#a855f7", icon: "🐉", isBot: true }
+    ];
+
+    // ==============================
+    // ২. গেম স্টেট ও অডিও
+    // ==============================
+    let soundEnabled = true;
+    const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+    function playBeep(freq = 520, duration = 0.08, type = 'triangle') {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const state = {
+      players: [],
+      properties: {}, // spaceId -> { ownerId, houses, mortgaged }
+      currentIdx: 0,
+      rolled: false,
+      doublesCount: 0,
+      lastDiceSum: 0,
+      busy: false,
+      gameOver: false,
+      selectedCount: 4
+    };
+
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const toBn = num => String(num).replace(/\d/g, d => bnDigits[d]);
+
+    // ==============================
+    // ৩. বোর্ড রেন্ডারিং
+    // ==============================
+    function getGridPos(id) {
+      if (id <= 10) return { row: 11, col: 11 - id, side: "bottom" };
+      if (id <= 20) return { row: 11 - (id - 10), col: 1, side: "left" };
+      if (id <= 30) return { row: 1, col: 1 + (id - 20), side: "top" };
+      return { row: 1 + (id - 30), col: 11, side: "right" };
+    }
+
+    function buildBoard() {
+      const board = document.getElementById("board");
+      // remove existing tiles only
+      board.querySelectorAll(".tile").forEach(el => el.remove());
+
+      SPACES.forEach(sp => {
+        const pos = getGridPos(sp.id);
+        const tile = document.createElement("div");
+        tile.id = `tile-${sp.id}`;
+        tile.className = `tile tile-${pos.side}`;
+        tile.style.gridRow = pos.row;
+        tile.style.gridColumn = pos.col;
+        tile.onclick = () => showTileDetails(sp.id);
+
+        const isCorner = [0, 10, 20, 30].includes(sp.id);
+        if (sp.type === "property") {
+          const barColor = GROUP_COLORS[sp.group];
+          tile.innerHTML = `
+            <div class="color-bar" style="background:${barColor}" id="bar-${sp.id}"></div>
+            <div class="owner-dot hidden" id="owner-${sp.id}"></div>
+            <div class="tile-content">
+              <div class="tile-name">${sp.name}</div>
+              <div class="tile-price">৳${toBn(sp.price)}</div>
+            </div>
+            <div class="tokens-wrap" id="tokens-${sp.id}"></div>
+          `;
+        } else if (sp.type === "station" || sp.type === "utility") {
+          tile.innerHTML = `
+            <div class="owner-dot hidden" id="owner-${sp.id}"></div>
+            <div class="tile-content justify-center">
+              <div class="text-[11px] sm:text-sm">${sp.icon}</div>
+              <div class="tile-name">${sp.name}</div>
+              <div class="tile-price">৳${toBn(sp.price)}</div>
+            </div>
+            <div class="tokens-wrap" id="tokens-${sp.id}"></div>
+          `;
+        } else {
+          tile.style.background = isCorner ? "#d1fae5" : "#eefbf0";
+          tile.innerHTML = `
+            <div class="tile-content justify-center">
+              <div class="${isCorner ? 'text-sm sm:text-lg' : 'text-[11px] sm:text-sm'}">${sp.icon || ''}</div>
+              <div class="tile-name ${isCorner ? 'font-extrabold' : ''}">${sp.name}</div>
+              ${sp.price ? `<div class="tile-price">৳${toBn(sp.price)}</div>` : ''}
+            </div>
+            <div class="tokens-wrap" id="tokens-${sp.id}"></div>
+          `;
+        }
+        board.appendChild(tile);
+      });
+    }
+
+    function updateTileVisual(id) {
+      const prop = state.properties[id];
+      const tile = document.getElementById(`tile-${id}`);
+      const ownerDot = document.getElementById(`owner-${id}`);
+      const bar = document.getElementById(`bar-${id}`);
+      if (!tile || !ownerDot) return;
+
+      if (prop && prop.ownerId !== null) {
+        const owner = state.players.find(p => p.id === prop.ownerId);
+        ownerDot.classList.remove("hidden");
+        ownerDot.style.background = owner ? owner.color : "#000";
+        tile.classList.toggle("mortgaged", !!prop.mortgaged);
+      } else {
+        ownerDot.classList.add("hidden");
+        tile.classList.remove("mortgaged");
+      }
+
+      if (bar) {
+        bar.innerHTML = "";
+        if (prop && prop.houses > 0) {
+          if (prop.houses === 5) {
+            bar.innerHTML = `<span class="hotel-dot"></span>`;
+          } else {
+            for (let i = 0; i < prop.houses; i++) {
+              bar.innerHTML += `<span class="house-dot"></span>`;
+            }
+          }
+        }
+      }
+    }
+
+    function renderTokens() {
+      SPACES.forEach(sp => {
+        const wrap = document.getElementById(`tokens-${sp.id}`);
+        if (wrap) wrap.innerHTML = "";
+      });
+      state.players.forEach(p => {
+        if (p.bankrupt) return;
+        const wrap = document.getElementById(`tokens-${p.pos}`);
+        if (wrap) {
+          const tok = document.createElement("div");
+          tok.className = "player-token";
+          tok.style.background = p.color;
+          tok.title = p.name;
+          tok.textContent = p.icon;
+          wrap.appendChild(tok);
+        }
+      });
+    }
+
+    function renderDice(el, val) {
+      const map = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+      const active = map[val] || [4];
+      el.innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="pip ${active.includes(i) ? 'on' : ''}"></div>`).join("");
+    }
+
+    function renderPlayers() {
+      const grid = document.getElementById("playersGrid");
+      grid.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const ownedCount = Object.values(state.properties).filter(pr => pr.ownerId === p.id).length;
+        const isCurrent = idx === state.currentIdx && !state.gameOver;
+        const card = document.createElement("div");
+        card.className = `p-2.5 rounded-2xl border transition-all ${
+          p.bankrupt
+            ? 'bg-gray-900/50 border-gray-800 opacity-50'
+            : isCurrent
+              ? 'bg-[#1c2620] border-amber-400 shadow-lg'
+              : 'bg-gray-900/80 border-gray-800'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 border border-white/70" style="background:${p.color}">${p.icon}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate flex items-center gap-1">
+                  <span>${p.name}</span>
+                  ${p.isBot ? '<span class="text-[9px] px-1 py-0.2 rounded bg-gray-700 text-gray-300">বট</span>' : ''}
+                </div>
+                <div class="text-[11px] font-bold ${p.bankrupt ? 'text-red-400' : 'text-emerald-300'}">
+                  ${p.bankrupt ? 'দেউলিয়া' : `৳${toBn(p.money)} • ${toBn(ownedCount)}টি সম্পত্তি`}
+                </div>
+              </div>
+            </div>
+            ${p.inJail && !p.bankrupt ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-900/80 text-red-200 font-bold">জেল</span>' : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function addLog(msg, colorClass = "text-gray-200") {
+      const box = document.getElementById("logsContainer");
+      const line = document.createElement("div");
+      line.className = `px-2 py-1 rounded-lg bg-gray-900/80 border-l-2 border-amber-500/60 ${colorClass}`;
+      line.textContent = msg;
+      box.prepend(line);
+      while (box.children.length > 40) box.removeChild(box.lastChild);
+    }
+
+    function updateControls() {
+      const cur = state.players[state.currentIdx];
+      if (!cur || state.gameOver) return;
+
+      document.getElementById("turnDot").style.background = cur.color;
+      document.getElementById("turnText").textContent = `${cur.name}-এর পালা`;
+
+      const rollBtn = document.getElementById("rollBtn");
+      const endTurnBtn = document.getElementById("endTurnBtn");
+      const payJailBtn = document.getElementById("payJailBtn");
+      const buyBtn = document.getElementById("buyBtn");
+      const mortgageBtn = document.getElementById("mortgageBtn");
+      const buildBtn = document.getElementById("buildBtn");
+      const tradeBtn = document.getElementById("tradeBtn");
+
+      const isHumanTurn = !cur.isBot && !cur.bankrupt;
+
+      rollBtn.disabled = !isHumanTurn || state.busy || state.rolled;
+      rollBtn.classList.toggle("hidden", state.rolled && isHumanTurn);
+
+      endTurnBtn.classList.toggle("hidden", !(isHumanTurn && state.rolled && !state.busy));
+      payJailBtn.classList.toggle("hidden", !(isHumanTurn && cur.inJail && !state.rolled && cur.money >= 50));
+
+      const sp = SPACES[cur.pos];
+      const prop = state.properties[cur.pos];
+      const canBuy = isHumanTurn && state.rolled && (sp.type === "property" || sp.type === "station" || sp.type === "utility") && (!prop || prop.ownerId === null) && cur.money >= sp.price;
+
+      buyBtn.disabled = !canBuy;
+      mortgageBtn.disabled = !isHumanTurn;
+      buildBtn.disabled = !isHumanTurn;
+      tradeBtn.disabled = !isHumanTurn;
+    }
+
+    // ==============================
+    // ৪. অর্থনৈতিক ও মনোপলি নিয়ম
+    // ==============================
+    function addMoney(p, amt) {
+      p.money += amt;
+      renderPlayers();
+    }
+
+    function chargeMoney(p, amt, creditorName = "ব্যাংক", creditorPlayer = null) {
+      p.money -= amt;
+      if (creditorPlayer) {
+        creditorPlayer.money += amt;
+      }
+      if (p.money < 0) {
+        // Attempt simple auto-mortgage if bot or negative
+        const owned = Object.entries(state.properties).filter(([id, pr]) => pr.ownerId === p.id && !pr.mortgaged);
+        if (p.isBot) {
+          for (const [id, pr] of owned) {
+            if (p.money >= 0) break;
+            pr.mortgaged = true;
+            const mVal = Math.floor(SPACES[id].price / 2);
+            p.money += mVal;
+            updateTileVisual(id);
+            addLog(`${p.name} ঋণ শোধ করতে ${SPACES[id].name} বন্ধক রাখলেন (+৳${toBn(mVal)})।`, "text-amber-300");
+          }
+        }
+        if (p.money < 0) {
+          declareBankruptcy(p, creditorPlayer);
+        }
+      }
+      renderPlayers();
+    }
+
+    function declareBankruptcy(p, creditor = null) {
+      p.bankrupt = true;
+      p.money = 0;
+      addLog(`💥 ${p.name} দেউলিয়া হয়ে গেছেন!`, "text-red-400 font-bold");
+      Object.entries(state.properties).forEach(([id, pr]) => {
+        if (pr.ownerId === p.id) {
+          pr.ownerId = creditor ? creditor.id : null;
+          pr.houses = 0;
+          pr.mortgaged = false;
+          updateTileVisual(id);
+        }
+      });
+      renderTokens();
+      renderPlayers();
+      checkWinner();
+    }
+
+    function checkWinner() {
+      const alive = state.players.filter(p => !p.bankrupt);
+      if (alive.length === 1) {
+        state.gameOver = true;
+        const w = alive[0];
+        addLog(`🏆 অভিনন্দন! ${w.name} খেলাটি জিতেছেন!`, "text-amber-300 font-bold");
+        openModal(
+          "🏆 খেলার বিজয়ী!",
+          `<div class="text-center py-4">
+            <div class="text-5xl mb-2">${w.icon}</div>
+            <div class="text-2xl font-extrabold text-amber-300">${w.name}</div>
+            <p class="text-sm text-emerald-300 mt-1">মোট নগদ: ৳${toBn(w.money)}</p>
+          </div>`,
+          `<button onclick="location.reload()" class="px-4 py-2 rounded-xl bg-amber-500 text-gray-900 font-bold">আবার খেলুন</button>`
+        );
+      }
+    }
+
+    function hasFullSet(playerId, group) {
+      const groupSpaces = SPACES.filter(s => s.group === group && s.type === "property");
+      return groupSpaces.every(s => state.properties[s.id] && state.properties[s.id].ownerId === playerId && !state.properties[s.id].mortgaged);
+    }
+
+    function calculateRent(sp, prop, diceSum) {
+      if (!prop || prop.ownerId === null || prop.mortgaged) return 0;
+      if (sp.type === "property") {
+        if (prop.houses > 0) return sp.rent[prop.houses];
+        const base = sp.rent[0];
+        return hasFullSet(prop.ownerId, sp.group) ? base * 2 : base;
+      }
+      if (sp.type === "station") {
+        const count = SPACES.filter(s => s.type === "station" && state.properties[s.id]?.ownerId === prop.ownerId && !state.properties[s.id]?.mortgaged).length;
+        return sp.rent[Math.max(0, count - 1)];
+      }
+      if (sp.type === "utility") {
+        const count = SPACES.filter(s => s.type === "utility" && state.properties[s.id]?.ownerId === prop.ownerId && !state.properties[s.id]?.mortgaged).length;
+        return diceSum * (count === 2 ? 10 : 4);
+      }
+      return 0;
+    }
+
+    function sendToJail(p) {
+      p.pos = 10;
+      p.inJail = true;
+      p.jailTurns = 0;
+      state.doublesCount = 0;
+      renderTokens();
+      renderPlayers();
+      addLog(`🚓 ${p.name} সরাসরি জেলে গেছেন!`, "text-red-300");
+      playBeep(220, 0.2, "sawtooth");
+    }
+
+    function moveTo(p, targetId, passGoBonus = true, exactGoBonus = 400) {
+      if (passGoBonus && targetId < p.pos && targetId !== 0) {
+        addMoney(p, 200);
+        addLog(`🎉 ${p.name} যাত্রা শুরু অতিক্রম করে ৳২০০ পেলেন।`, "text-emerald-300");
+      }
+      p.pos = targetId;
+      if (targetId === 0 && passGoBonus) {
+        addMoney(p, exactGoBonus);
+        addLog(`🎉 ${p.name} যাত্রা শুরু ঘরে থেমে ৳${toBn(exactGoBonus)} পেলেন!`, "text-emerald-300");
+      }
+      renderTokens();
+      handleLanding(p, state.lastDiceSum);
+    }
+
+    // ==============================
+    // ৫. ডাইস রোল ও পালা পরিচালনা
+    // ==============================
+    async function rollDice() {
+      const p = state.players[state.currentIdx];
+      if (!p || p.bankrupt || state.busy || state.rolled || state.gameOver) return;
+      state.busy = true;
+      updateControls();
+
+      const d1El = document.getElementById("dice1");
+      const d2El = document.getElementById("dice2");
+      d1El.classList.add("dice-rolling");
+      d2El.classList.add("dice-rolling");
+      playBeep(440, 0.06);
+
+      await new Promise(r => setTimeout(r, 480));
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      const sum = d1 + d2;
+      const isDouble = d1 === d2;
+      state.lastDiceSum = sum;
+
+      d1El.classList.remove("dice-rolling");
+      d2El.classList.remove("dice-rolling");
+      renderDice(d1El, d1);
+      renderDice(d2El, d2);
+      playBeep(660, 0.09);
+
+      addLog(`🎲 ${p.name} ${toBn(d1)} + ${toBn(d2)} = ${toBn(sum)} চাললেন${isDouble ? ' (ডাবল!)' : ''}।`);
+
+      // Jail check
+      if (p.inJail) {
+        if (isDouble) {
+          p.inJail = false;
+          p.jailTurns = 0;
+          addLog(`🔓 ডাবল পড়ায় ${p.name} জেল থেকে মুক্তি পেলেন!`, "text-emerald-300");
+        } else {
+          p.jailTurns++;
+          if (p.jailTurns >= 3) {
+            p.inJail = false;
+            p.jailTurns = 0;
+            chargeMoney(p, 50, "ব্যাংক");
+            addLog(`🔓 ৩ চাল শেষ হওয়ায় ${p.name} ৳৫০ জরিমানা দিয়ে বের হলেন।`, "text-amber-300");
+          } else {
+            addLog(`⛓️ ${p.name} এখনো জেলে আছেন (${toBn(p.jailTurns)}/৩)।`, "text-red-300");
+            state.rolled = true;
+            state.busy = false;
+            updateControls();
+            if (p.isBot) setTimeout(nextTurn, 700);
+            return;
+          }
+        }
+      }
+
+      if (isDouble) {
+        state.doublesCount++;
+        if (state.doublesCount >= 3) {
+          addLog(`⚠️ পরপর ৩ বার ডাবল! ${p.name} জেলে যাচ্ছেন।`, "text-red-400");
+          sendToJail(p);
+          state.rolled = true;
+          state.busy = false;
+          updateControls();
+          if (p.isBot) setTimeout(nextTurn, 800);
+          return;
+        }
+      } else {
+        state.doublesCount = 0;
+      }
+
+      // Move step-by-step animation
+      for (let i = 0; i < sum; i++) {
+        p.pos = (p.pos + 1) % 40;
+        if (p.pos === 0 && i < sum - 1) {
+          addMoney(p, 200);
+          addLog(`💰 ${p.name} যাত্রা শুরু অতিক্রম করে ৳২০০ বেতন পেলেন।`, "text-emerald-300");
+        }
+        renderTokens();
+        await new Promise(r => setTimeout(r, 110));
+      }
+
+      if (p.pos === 0) {
+        addMoney(p, 400);
+        addLog(`🎉 ${p.name} যাত্রা শুরু ঘরে থেমে দ্বিগুণ ৳৪০০ বেতন পেলেন!`, "text-emerald-300 font-bold");
+      }
+
+      handleLanding(p, sum);
+
+      state.busy = false;
+      if (isDouble && !p.inJail && !p.bankrupt) {
+        state.rolled = false;
+        addLog(`✨ ডাবল পড়ার কারণে ${p.name} আরেকবার চালতে পারবেন!`, "text-amber-300");
+      } else {
+        state.rolled = true;
+      }
+      updateControls();
+
+      if (p.isBot && !state.gameOver) {
+        setTimeout(() => botDecide(p), 750);
+      }
+    }
+
+    function handleLanding(p, diceSum) {
+      const sp = SPACES[p.pos];
+      if (sp.type === "tax") {
+        chargeMoney(p, sp.price, "ব্যাংক");
+        addLog(`💸 ${p.name} ${sp.name} বাবদ ৳${toBn(sp.price)} দিলেন।`, "text-red-300");
+      } else if (sp.type === "gotojail") {
+        sendToJail(p);
+      } else if (sp.type === "chance") {
+        const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+        addLog(`❓ সুযোগ গ্রহণ: ${card.text}`, "text-sky-300");
+        if (!p.isBot) openModal("❓ সুযোগ গ্রহণ", `<p class="text-base font-semibold text-white py-2">${card.text}</p>`, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-gray-900 font-bold">ঠিক আছে</button>`);
+        card.action(p);
+      } else if (sp.type === "chest") {
+        const card = CHEST_CARDS[Math.floor(Math.random() * CHEST_CARDS.length)];
+        addLog(`🎁 ভাগ্য পরীক্ষা: ${card.text}`, "text-pink-300");
+        if (!p.isBot) openModal("🎁 ভাগ্য পরীক্ষা", `<p class="text-base font-semibold text-white py-2">${card.text}</p>`, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-gray-900 font-bold">ঠিক আছে</button>`);
+        card.action(p);
+      } else if (sp.type === "property" || sp.type === "station" || sp.type === "utility") {
+        const prop = state.properties[sp.id];
+        if (!prop || prop.ownerId === null) {
+          addLog(`🏷️ ${p.name} খালি জায়গা "${sp.name}"-এ এসেছেন (দাম: ৳${toBn(sp.price)})।`);
+        } else if (prop.ownerId !== p.id) {
+          const owner = state.players.find(pl => pl.id === prop.ownerId);
+          if (prop.mortgaged) {
+            addLog(`ℹ️ "${sp.name}" বন্ধক রাখা আছে, তাই ভাড়া লাগছে না।`, "text-gray-400");
+          } else {
+            const rent = calculateRent(sp, prop, diceSum);
+            chargeMoney(p, rent, owner.name, owner);
+            addLog(`💵 ${p.name} "${sp.name}"-এর জন্য ${owner.name}-কে ৳${toBn(rent)} ভাড়া দিলেন।`, "text-amber-200");
+          }
+        }
+      }
+      renderPlayers();
+    }
+
+    function buyCurrentProperty() {
+      const p = state.players[state.currentIdx];
+      const sp = SPACES[p.pos];
+      if (!sp || !sp.price || (sp.type !== "property" && sp.type !== "station" && sp.type !== "utility")) return;
+      if (state.properties[sp.id]?.ownerId != null) return;
+      if (p.money < sp.price) return;
+
+      p.money -= sp.price;
+      state.properties[sp.id] = { ownerId: p.id, houses: 0, mortgaged: false };
+      updateTileVisual(sp.id);
+      renderPlayers();
+      updateControls();
+      playBeep(780, 0.1);
+      addLog(`✅ ${p.name} ৳${toBn(sp.price)} দিয়ে "${sp.name}" কিনলেন!`, "text-emerald-300 font-bold");
+    }
+
+    function botDecide(p) {
+      if (p.bankrupt || state.gameOver) {
+        nextTurn();
+        return;
+      }
+      const sp = SPACES[p.pos];
+      if ((sp.type === "property" || sp.type === "station" || sp.type === "utility") && !state.properties[sp.id]) {
+        if (p.money >= sp.price + 120) {
+          buyCurrentProperty();
+        }
+      }
+      // Simple bot building if full set & rich
+      Object.entries(state.properties).forEach(([id, pr]) => {
+        const s = SPACES[id];
+        if (pr.ownerId === p.id && s.type === "property" && !pr.mortgaged && pr.houses < 5 && hasFullSet(p.id, s.group)) {
+          if (p.money >= s.houseCost + 350) {
+            p.money -= s.houseCost;
+            pr.houses++;
+            updateTileVisual(id);
+            addLog(`🏠 ${p.name} "${s.name}"-এ নির্মাণ করলেন।`, "text-emerald-300");
+          }
+        }
+      });
+
+      if (!state.rolled) {
+        setTimeout(rollDice, 700);
+      } else {
+        setTimeout(nextTurn, 700);
+      }
+    }
+
+    function nextTurn() {
+      if (state.gameOver) return;
+      let tries = 0;
+      do {
+        state.currentIdx = (state.currentIdx + 1) % state.players.length;
+        tries++;
+      } while (state.players[state.currentIdx].bankrupt && tries < 6);
+
+      state.rolled = false;
+      state.doublesCount = 0;
+      renderPlayers();
+      updateControls();
+
+      const cur = state.players[state.currentIdx];
+      if (cur.isBot && !cur.bankrupt) {
+        setTimeout(() => {
+          if (cur.inJail && cur.money >= 250) {
+            cur.inJail = false;
+            cur.jailTurns = 0;
+            chargeMoney(cur, 50, "ব্যাংক");
+            addLog(`🔓 ${cur.name} ৳৫০ জরিমানা দিয়ে জেল থেকে বের হলেন।`, "text-amber-300");
+          }
+          rollDice();
+        }, 700);
+      }
+    }
+
+    // ==============================
+    // ৬. মডালসমূহ (টাইল তথ্য, বন্ধক, নির্মাণ, লেনদেন)
+    // ==============================
+    function openModal(title, bodyHtml, footerHtml = "") {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("modalFooter").innerHTML = footerHtml;
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("infoModal").classList.add("hidden");
+    }
+    document.getElementById("closeModalBtn").onclick = closeModal;
+
+    function showTileDetails(id) {
+      const sp = SPACES[id];
+      const prop = state.properties[id];
+      const owner = prop && prop.ownerId !== null ? state.players.find(p => p.id === prop.ownerId) : null;
+      let html = `<div class="rounded-xl p-3 bg-gray-900 border border-gray-700 space-y-1.5">`;
+      if (sp.group && GROUP_COLORS[sp.group]) {
+        html += `<div class="h-3 rounded-full mb-2" style="background:${GROUP_COLORS[sp.group]}"></div>`;
+      }
+      html += `<div class="text-lg font-extrabold text-white">${sp.name}</div>`;
+      if (sp.price) html += `<div>দাম: <strong class="text-amber-300">৳${toBn(sp.price)}</strong></div>`;
+      html += `<div>মালিক: <strong class="text-emerald-300">${owner ? owner.name : 'ব্যাংক (বিক্রয়ের জন্য খালি)'}</strong></div>`;
+      if (prop?.mortgaged) html += `<div class="text-red-400 font-bold">⚠️ বর্তমানে বন্ধক রাখা আছে</div>`;
+      if (sp.type === "property") {
+        html += `<div class="pt-2 border-t border-gray-800 text-xs space-y-1 text-gray-300">
+          <div>সাধারণ ভাড়া: ৳${toBn(sp.rent[0])} (একই রঙের সব জায়গা থাকলে দ্বিগুণ)</div>
+          <div>১ বাড়ি: ৳${toBn(sp.rent[1])} • ২ বাড়ি: ৳${toBn(sp.rent[2])}</div>
+          <div>৩ বাড়ি: ৳${toBn(sp.rent[3])} • ৪ বাড়ি: ৳${toBn(sp.rent[4])}</div>
+          <div>হোটেল: ৳${toBn(sp.rent[5])} • নির্মাণ খরচ: ৳${toBn(sp.houseCost)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      openModal("জায়গার বিবরণ", html, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 text-white font-bold">বন্ধ করুন</button>`);
+    }
+
+    function openMortgageModal() {
+      const p = state.players[state.currentIdx];
+      const owned = Object.entries(state.properties).filter(([id, pr]) => pr.ownerId === p.id);
+      if (!owned.length) {
+        return openModal("বন্ধক (Mortgage)", `<p class="text-gray-300 py-3">আপনার কোনো সম্পত্তি নেই।</p>`, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">ঠিক আছে</button>`);
+      }
+      const rows = owned.map(([id, pr]) => {
+        const sp = SPACES[id];
+        const mVal = Math.floor(sp.price / 2);
+        const unmVal = Math.ceil(mVal * 1.1);
+        return `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-gray-900 border border-gray-800">
+            <div>
+              <div class="font-bold text-white text-xs">${sp.name}</div>
+              <div class="text-[11px] text-gray-400">${pr.mortgaged ? `মুক্ত করতে: ৳${toBn(unmVal)}` : `বন্ধক মূল্য: ৳${toBn(mVal)}`}</div>
+            </div>
+            <button onclick="toggleMortgage(${id})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${pr.mortgaged ? 'bg-emerald-700 text-white' : 'bg-amber-600 text-white'}">
+              ${pr.mortgaged ? 'মুক্ত করুন' : 'বন্ধক রাখুন'}
+            </button>
+          </div>
+        `;
+      }).join("");
+      openModal("বন্ধক / মুক্ত করুন", rows, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">বন্ধ করুন</button>`);
+    }
+
+    window.toggleMortgage = function(id) {
+      const p = state.players[state.currentIdx];
+      const pr = state.properties[id];
+      const sp = SPACES[id];
+      if (!pr || pr.ownerId !== p.id) return;
+      const mVal = Math.floor(sp.price / 2);
+      const unmVal = Math.ceil(mVal * 1.1);
+      if (!pr.mortgaged) {
+        if (pr.houses > 0) {
+          addLog("⚠️ বাড়ি থাকা অবস্থায় বন্ধক রাখা যাবে না!", "text-amber-300");
+          return;
+        }
+        pr.mortgaged = true;
+        p.money += mVal;
+        addLog(`🏦 ${p.name} "${sp.name}" বন্ধক রেখে ৳${toBn(mVal)} নিলেন।`, "text-amber-300");
+      } else {
+        if (p.money < unmVal) return;
+        pr.mortgaged = false;
+        p.money -= unmVal;
+        addLog(`✅ ${p.name} ৳${toBn(unmVal)} দিয়ে "${sp.name}" মুক্ত করলেন।`, "text-emerald-300");
+      }
+      updateTileVisual(id);
+      renderPlayers();
+      openMortgageModal();
+    };
+
+    function openBuildModal() {
+      const p = state.players[state.currentIdx];
+      const buildable = Object.entries(state.properties).filter(([id, pr]) => {
+        const sp = SPACES[id];
+        return pr.ownerId === p.id && sp.type === "property" && !pr.mortgaged && hasFullSet(p.id, sp.group);
+      });
+      if (!buildable.length) {
+        return openModal("নির্মাণ (বাড়ি / হোটেল)", `<p class="text-gray-300 py-3">বাড়ি বা হোটেল নির্মাণ করতে একই রঙের সবগুলো জায়গা আপনার মালিকানায় থাকতে হবে।</p>`, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">ঠিক আছে</button>`);
+      }
+      const rows = buildable.map(([id, pr]) => {
+        const sp = SPACES[id];
+        return `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-gray-900 border border-gray-800">
+            <div>
+              <div class="font-bold text-white text-xs">${sp.name} (${pr.houses === 5 ? 'হোটেল' : `${toBn(pr.houses)}টি বাড়ি`})</div>
+              <div class="text-[11px] text-emerald-300">খরচ: ৳${toBn(sp.houseCost)}</div>
+            </div>
+            <button onclick="buildHouse(${id})" ${pr.houses >= 5 || p.money < sp.houseCost ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-emerald-600 disabled:opacity-40 text-xs font-bold text-white">
+              + নির্মাণ
+            </button>
+          </div>
+        `;
+      }).join("");
+      openModal("বাড়ি / হোটেল নির্মাণ", rows, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">বন্ধ করুন</button>`);
+    }
+
+    window.buildHouse = function(id) {
+      const p = state.players[state.currentIdx];
+      const pr = state.properties[id];
+      const sp = SPACES[id];
+      if (!pr || pr.houses >= 5 || p.money < sp.houseCost) return;
+      p.money -= sp.houseCost;
+      pr.houses++;
+      updateTileVisual(id);
+      renderPlayers();
+      playBeep(880, 0.08);
+      addLog(`🏠 ${p.name} "${sp.name}"-এ ${pr.houses === 5 ? 'হোটেল' : `${toBn(pr.houses)} নম্বর বাড়ি`} নির্মাণ করলেন!`, "text-emerald-300");
+      openBuildModal();
+    };
+
+    function openTradeModal() {
+      const p = state.players[state.currentIdx];
+      const others = state.players.filter(o => o.id !== p.id && !o.bankrupt);
+      const otherProps = Object.entries(state.properties).filter(([id, pr]) => pr.ownerId !== p.id && pr.ownerId !== null && !pr.mortgaged);
+      if (!others.length || !otherProps.length) {
+        return openModal("লেনদেন (Trade)", `<p class="text-gray-300 py-3">অন্য খেলোয়াড়দের কাছে কেনার মতো কোনো সম্পত্তি এখনো নেই।</p>`, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">ঠিক আছে</button>`);
+      }
+      const rows = otherProps.map(([id, pr]) => {
+        const sp = SPACES[id];
+        const owner = state.players.find(pl => pl.id === pr.ownerId);
+        const offerPrice = Math.round(sp.price * 1.25);
+        return `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-gray-900 border border-gray-800">
+            <div>
+              <div class="font-bold text-white text-xs">${sp.name}</div>
+              <div class="text-[11px] text-gray-400">মালিক: ${owner.name} • প্রস্তাব: ৳${toBn(offerPrice)}</div>
+            </div>
+            <button onclick="buyFromPlayer(${id}, ${offerPrice})" ${p.money < offerPrice ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-sky-600 disabled:opacity-40 text-xs font-bold text-white">
+              কিনে নিন
+            </button>
+          </div>
+        `;
+      }).join("");
+      openModal("অন্য খেলোয়াড়ের সাথে লেনদেন", rows, `<button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-gray-700 font-bold">বন্ধ করুন</button>`);
+    }
+
+    window.buyFromPlayer = function(id, price) {
+      const p = state.players[state.currentIdx];
+      const pr = state.properties[id];
+      const owner = state.players.find(pl => pl.id === pr.ownerId);
+      const sp = SPACES[id];
+      if (p.money < price || !owner) return;
+      p.money -= price;
+      owner.money += price;
+      pr.ownerId = p.id;
+      updateTileVisual(id);
+      renderPlayers();
+      addLog(`🤝 ${p.name} ৳${toBn(price)} দিয়ে ${owner.name}-এর কাছ থেকে "${sp.name}" কিনে নিলেন!`, "text-sky-300");
+      closeModal();
+    };
+
+    // ==============================
+    // ৭. স্টার্ট স্ক্রিন সেটআপ ও ইভেন্ট
+    // ==============================
+    function renderSetupList() {
+      const wrap = document.getElementById("playerSetupList");
+      wrap.innerHTML = "";
+      for (let i = 0; i < state.selectedCount; i++) {
+        const pre = PLAYER_PRESETS[i];
+        wrap.innerHTML += `
+          <div class="flex items-center justify-between gap-2 bg-gray-900/90 p-2 rounded-xl border border-gray-800">
+            <div class="flex items-center gap-2 flex-1">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:${pre.color}">${pre.icon}</div>
+              <input id="pname-${i}" value="${pre.name}" class="bg-transparent border-b border-gray-700 focus:border-amber-400 outline-none text-xs sm:text-sm font-bold text-white w-full" />
+            </div>
+            <select id="pbot-${i}" class="bg-gray-800 text-xs font-bold text-gray-200 rounded-lg px-2 py-1 border border-gray-700">
+              <option value="human" ${!pre.isBot ? 'selected' : ''}>মানুষ</option>
+              <option value="bot" ${pre.isBot ? 'selected' : ''}>বট</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll(".pcount-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.selectedCount = Number(btn.dataset.pcount);
+        document.querySelectorAll(".pcount-btn").forEach(b => {
+          b.className = "pcount-btn py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm font-bold";
+        });
+        btn.className = "pcount-btn py-2 rounded-xl bg-amber-500 text-gray-900 border border-amber-300 text-sm font-bold";
+        renderSetupList();
+      };
+    });
+
+    document.getElementById("startPlayBtn").onclick = () => {
+      state.players = [];
+      state.properties = {};
+      state.currentIdx = 0;
+      state.rolled = false;
+      state.doublesCount = 0;
+      state.busy = false;
+      state.gameOver = false;
+
+      for (let i = 0; i < state.selectedCount; i++) {
+        const pre = PLAYER_PRESETS[i];
+        const name = (document.getElementById(`pname-${i}`).value || pre.name).trim();
+        const isBot = document.getElementById(`pbot-${i}`).value === "bot";
+        state.players.push({
+          id: i,
+          name,
+          color: pre.color,
+          icon: pre.icon,
+          isBot,
+          money: 1500,
+          pos: 0,
+          inJail: false,
+          jailTurns: 0,
+          bankrupt: false
+        });
+      }
+
+      document.getElementById("startModal").classList.add("hidden");
+      document.getElementById("logsContainer").innerHTML = "";
+      buildBoard();
+      renderTokens();
+      renderPlayers();
+      renderDice(document.getElementById("dice1"), 5);
+      renderDice(document.getElementById("dice2"), 6);
+      updateControls();
+      addLog("🎲 খেলা শুরু হয়েছে! সবার প্রাথমিক পুঁজি ৳১,৫০০। শুভকামনা!", "text-amber-300 font-bold");
+
+      if (state.players[0].isBot) setTimeout(rollDice, 700);
+    };
+
+    document.getElementById("rollBtn").onclick = rollDice;
+    document.getElementById("endTurnBtn").onclick = nextTurn;
+    document.getElementById("buyBtn").onclick = buyCurrentProperty;
+    document.getElementById("mortgageBtn").onclick = openMortgageModal;
+    document.getElementById("buildBtn").onclick = openBuildModal;
+    document.getElementById("tradeBtn").onclick = openTradeModal;
+    document.getElementById("payJailBtn").onclick = () => {
+      const p = state.players[state.currentIdx];
+      if (!p.inJail || p.money < 50) return;
+      p.inJail = false;
+      p.jailTurns = 0;
+      chargeMoney(p, 50, "ব্যাংক");
+      addLog(`🔓 ${p.name} ৳৫০ জরিমানা দিয়ে জেল থেকে বের হলেন।`, "text-emerald-300");
+      updateControls();
+    };
+    document.getElementById("newGameBtn").onclick = () => {
+      document.getElementById("startModal").classList.remove("hidden");
+    };
+    document.getElementById("soundToggleBtn").onclick = function() {
+      soundEnabled = !soundEnabled;
+      this.textContent = soundEnabled ? "🔊" : "🔇";
+    };
+    document.getElementById("logsToggle").onchange = function() {
+      document.getElementById("logsContainer").classList.toggle("hidden", !this.checked);
+    };
+
+    // Init
+    window.onload = () => {
+      buildBoard();
+      renderSetupList();
+      renderDice(document.getElementById("dice1"), 5);
+      renderDice(document.getElementById("dice2"), 6);
+    };
+  </script>
+</body>
+</html>
