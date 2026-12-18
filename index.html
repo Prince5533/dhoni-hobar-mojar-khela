@@ -8,10 +8,7 @@
 <style>
   :root {
     --emerald-dark: #071a12;
-    --emerald-mid: #123b29;
     --gold: #f5c84c;
-    --gold-deep: #b8860b;
-    --ivory: #fbf7ea;
     --ink: #102319;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; user-select: none; }
@@ -26,314 +23,161 @@
     gap: 8px;
   }
 
-  /* Top Bar */
   .topbar {
-    width: 100%;
-    max-width: 780px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 14px;
+    width: 100%; max-width: 780px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 14px;
     background: linear-gradient(180deg, rgba(20,56,40,0.95), rgba(8,24,17,0.95));
     border: 1px solid rgba(245,200,76,0.45);
     box-shadow: 0 10px 25px rgba(0,0,0,0.45);
   }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--gold); }
   .room-pill {
-    font-size: 0.78rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(245,200,76,0.16);
-    border: 1px solid rgba(245,200,76,0.45);
-    color: #fff3c4;
+    font-size: 0.78rem; padding: 2px 8px; border-radius: 999px;
+    background: rgba(245,200,76,0.16); border: 1px solid rgba(245,200,76,0.45); color: #fff3c4;
   }
   .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip-btn {
     border: 1px solid rgba(245,200,76,0.45);
     background: linear-gradient(180deg, #21573f, #102d20);
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 9px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.2s;
+    color: #fff; padding: 5px 10px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
   }
-  .chip-btn:active { transform: scale(0.96); }
   .chip-btn.live {
     background: linear-gradient(180deg, #e74c3c, #96281b);
-    border-color: #ffd1cc;
-    box-shadow: 0 0 14px rgba(231,76,60,0.75);
+    border-color: #ffd1cc; box-shadow: 0 0 14px rgba(231,76,60,0.75);
   }
 
-  /* Top Floating Buy/Skip Popup */
   #buyPopup {
-    position: fixed;
-    top: -260px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(94vw, 440px);
-    z-index: 1200;
+    position: fixed; top: -260px; left: 50%; transform: translateX(-50%);
+    width: min(94vw, 440px); z-index: 1200;
     background: linear-gradient(160deg, #163d2c, #081912);
-    border: 2px solid var(--gold);
-    border-radius: 16px;
-    padding: 12px 14px;
+    border: 2px solid var(--gold); border-radius: 16px; padding: 12px 14px;
     box-shadow: 0 18px 45px rgba(0,0,0,0.8);
     transition: top 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
   #buyPopup.show { top: 12px; }
   .pop-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
   .pop-art {
-    width: 58px; height: 58px; border-radius: 12px;
-    border: 2px solid rgba(255,255,255,0.85);
-    display: grid; place-items: center;
-    box-shadow: inset 0 4px 10px rgba(255,255,255,0.35), 0 6px 14px rgba(0,0,0,0.45);
-    flex-shrink: 0;
+    width: 58px; height: 58px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.85);
+    display: grid; place-items: center; flex-shrink: 0;
   }
   .pop-title { font-size: 1.12rem; font-weight: 700; color: var(--gold); }
   .pop-sub { font-size: 0.84rem; color: #d6efe0; }
   .pop-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn-buy {
     border: none; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.98rem;
-    color: #fff; cursor: pointer;
-    background: linear-gradient(180deg, #34d399, #0f766e);
-    box-shadow: 0 4px 0 #064e3b;
+    color: #fff; cursor: pointer; background: linear-gradient(180deg, #34d399, #0f766e);
   }
   .btn-skip {
     border: none; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.98rem;
-    color: #fff; cursor: pointer;
-    background: linear-gradient(180deg, #f87171, #b91c1c);
-    box-shadow: 0 4px 0 #7f1d1d;
+    color: #fff; cursor: pointer; background: linear-gradient(180deg, #f87171, #b91c1c);
   }
-  .btn-buy:active, .btn-skip:active { transform: translateY(2px); }
 
-  /* Board */
   .board-frame {
-    width: 100%;
-    max-width: 760px;
-    aspect-ratio: 1 / 1;
-    padding: 6px;
-    border-radius: 18px;
+    width: 100%; max-width: 760px; aspect-ratio: 1 / 1; padding: 6px; border-radius: 18px;
     background: linear-gradient(145deg, #f5d36b, #8b6209 55%, #f5d36b);
     box-shadow: 0 20px 50px rgba(0,0,0,0.7);
   }
   .board {
-    width: 100%; height: 100%;
-    display: grid;
+    width: 100%; height: 100%; display: grid;
     grid-template-columns: 1.48fr repeat(9, 1fr) 1.48fr;
     grid-template-rows: 1.48fr repeat(9, 1fr) 1.48fr;
-    background: #143828;
-    border-radius: 13px;
-    overflow: hidden;
-    position: relative;
+    background: #143828; border-radius: 13px; overflow: hidden; position: relative;
   }
 
   .tile {
-    position: relative;
-    background: linear-gradient(180deg, #fffef9 0%, #eef5ef 100%);
-    border: 1px solid #284b3a;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: box-shadow 0.2s, transform 0.2s;
+    position: relative; background: linear-gradient(180deg, #fffef9 0%, #eef5ef 100%);
+    border: 1px solid #284b3a; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; padding: 2px;
+    overflow: hidden; cursor: pointer; transition: box-shadow 0.2s, transform 0.2s;
   }
   .tile.step-focus {
-    z-index: 12;
-    box-shadow: inset 0 0 0 3px #ffe066, 0 0 18px #ffe066 !important;
-    transform: scale(1.04);
+    z-index: 12; box-shadow: inset 0 0 0 3px #ffe066, 0 0 18px #ffe066 !important; transform: scale(1.04);
   }
-  .tile.corner {
-    background: radial-gradient(circle at 30% 25%, #ffffff, #d9efe2);
-    justify-content: center;
-    gap: 2px;
-  }
-  .band {
-    width: 100%;
-    height: 22%;
-    min-height: 7px;
-    border-bottom: 1px solid rgba(0,0,0,0.22);
-    box-shadow: inset 0 2px 3px rgba(255,255,255,0.45);
-  }
+  .tile.corner { background: radial-gradient(circle at 30% 25%, #ffffff, #d9efe2); justify-content: center; gap: 2px; }
+  .band { width: 100%; height: 22%; min-height: 7px; border-bottom: 1px solid rgba(0,0,0,0.22); }
   .tile-svg { width: clamp(14px, 3.2vw, 30px); height: clamp(14px, 3.2vw, 30px); flex-shrink: 0; }
   .tile-name {
-    font-size: clamp(0.42rem, 1.25vw, 0.7rem);
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.05;
-    text-align: center;
-    word-break: break-word;
+    font-size: clamp(0.42rem, 1.25vw, 0.7rem); font-weight: 700; color: var(--ink);
+    line-height: 1.05; text-align: center; word-break: break-word;
   }
-  .tile-price {
-    font-size: clamp(0.38rem, 1.1vw, 0.62rem);
-    font-weight: 700;
-    color: #0f5132;
-  }
+  .tile-price { font-size: clamp(0.38rem, 1.1vw, 0.62rem); font-weight: 700; color: #0f5132; }
 
-  /* Clear Ownership */
   .owner-tag {
-    position: absolute;
-    top: 2px; right: 2px;
-    min-width: 15px; height: 15px;
-    padding: 0 3px;
-    border-radius: 999px;
-    color: #fff;
-    font-size: clamp(0.42rem, 1vw, 0.62rem);
-    font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    border: 1.5px solid #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.65);
-    z-index: 6;
+    position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px; padding: 0 3px;
+    border-radius: 999px; color: #fff; font-size: clamp(0.42rem, 1vw, 0.62rem); font-weight: 700;
+    display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; z-index: 6;
   }
-  .house-strip {
-    position: absolute;
-    top: 1px; left: 2px;
-    font-size: clamp(0.4rem, 1vw, 0.62rem);
-    z-index: 6;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  }
+  .house-strip { position: absolute; top: 1px; left: 2px; font-size: clamp(0.4rem, 1vw, 0.62rem); z-index: 6; }
   .mortgage-veil {
-    position: absolute; inset: 0;
-    background: rgba(153, 27, 27, 0.68);
-    color: #fff; font-weight: 700;
-    font-size: clamp(0.42rem, 1.15vw, 0.65rem);
-    display: grid; place-items: center;
-    transform: rotate(-18deg);
-    z-index: 5;
+    position: absolute; inset: 0; background: rgba(153, 27, 27, 0.68); color: #fff; font-weight: 700;
+    font-size: clamp(0.42rem, 1.15vw, 0.65rem); display: grid; place-items: center; transform: rotate(-18deg); z-index: 5;
   }
 
-  /* Glossy 3D Pawns */
   .pawn-slot {
-    position: absolute;
-    bottom: 1px; left: 1px; right: 1px;
-    display: flex; justify-content: center; align-items: flex-end; gap: 2px;
-    z-index: 15; pointer-events: none;
+    position: absolute; bottom: 1px; left: 1px; right: 1px;
+    display: flex; justify-content: center; align-items: flex-end; gap: 2px; z-index: 15; pointer-events: none;
   }
-  .pawn-3d {
-    width: clamp(13px, 2.9vw, 24px);
-    height: clamp(16px, 3.4vw, 28px);
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.65));
-    animation: pawnPop 0.25s ease;
-  }
-  @keyframes pawnPop {
-    0% { transform: translateY(-10px) scale(0.8); }
-    100% { transform: translateY(0) scale(1); }
-  }
+  .pawn-3d { width: clamp(13px, 2.9vw, 24px); height: clamp(16px, 3.4vw, 28px); filter: drop-shadow(0 3px 3px rgba(0,0,0,0.65)); }
 
-  /* Center Table */
   .center-table {
-    grid-column: 2 / 11;
-    grid-row: 2 / 11;
-    background:
-      radial-gradient(circle at 50% 35%, rgba(255,255,255,0.22), transparent 55%),
+    grid-column: 2 / 11; grid-row: 2 / 11;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.22), transparent 55%),
       linear-gradient(155deg, #1b5e40 0%, #0f3b28 65%, #092418 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 3.5%;
-    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 3.5%; position: relative; z-index: 2;
   }
   .center-badge {
-    padding: 4px 16px;
-    border-radius: 999px;
+    padding: 4px 16px; border-radius: 999px;
     background: linear-gradient(90deg, #7c5605, #f5c84c, #7c5605);
-    color: #0b2016;
-    font-weight: 700;
-    font-size: clamp(0.72rem, 2.3vw, 1.25rem);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    color: #0b2016; font-weight: 700; font-size: clamp(0.72rem, 2.3vw, 1.25rem);
   }
   .turn-chip {
-    background: rgba(0,0,0,0.45);
-    border: 1px solid rgba(245,200,76,0.45);
-    padding: 3px 12px;
-    border-radius: 999px;
-    font-size: clamp(0.62rem, 1.8vw, 0.92rem);
-    color: #fff5cc;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(245,200,76,0.45);
+    padding: 3px 12px; border-radius: 999px; font-size: clamp(0.62rem, 1.8vw, 0.92rem); color: #fff5cc;
   }
 
-  /* Real CSS 3D Dice */
-  .dice-stage {
-    display: flex;
-    gap: clamp(16px, 4.5vw, 38px);
-    perspective: 650px;
-    margin: 4px 0;
-  }
+  .dice-stage { display: flex; gap: clamp(16px, 4.5vw, 38px); perspective: 650px; margin: 4px 0; }
   .cube-wrap {
-    width: clamp(38px, 8.2vw, 62px);
-    height: clamp(38px, 8.2vw, 62px);
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.75s cubic-bezier(0.18, 0.89, 0.32, 1.22);
+    width: clamp(38px, 8.2vw, 62px); height: clamp(38px, 8.2vw, 62px);
+    position: relative; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.18, 0.89, 0.32, 1.22);
   }
-  .cube-wrap.tumbling {
-    animation: cubeTumble 0.7s linear infinite;
-  }
+  .cube-wrap.tumbling { animation: cubeTumble 0.7s linear infinite; }
   @keyframes cubeTumble {
     0% { transform: rotateX(0deg) rotateY(0deg) translateY(0); }
     50% { transform: rotateX(210deg) rotateY(190deg) translateY(-10px); }
     100% { transform: rotateX(360deg) rotateY(360deg) translateY(0); }
   }
   .face {
-    position: absolute; inset: 0;
-    border-radius: 11px;
+    position: absolute; inset: 0; border-radius: 11px;
     background: radial-gradient(circle at 30% 25%, #ffffff, #e6e2d6 78%, #cbc4b2);
-    border: 1.5px solid #b5ad98;
-    box-shadow: inset 0 0 6px rgba(0,0,0,0.18);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    padding: 16%;
+    border: 1.5px solid #b5ad98; display: grid;
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 16%;
     backface-visibility: hidden;
   }
-  .pip { width: 100%; height: 100%; border-radius: 50%; background: #14221a; box-shadow: inset 0 1px 2px rgba(255,255,255,0.4); }
+  .pip { width: 100%; height: 100%; border-radius: 50%; background: #14221a; }
   .face.red-pips .pip { background: #c0392b; }
 
   .roll-cta {
-    border: 2px solid #fff3c4;
-    border-radius: 999px;
-    padding: 7px 24px;
-    font-size: clamp(0.75rem, 2.2vw, 1.05rem);
-    font-weight: 700;
-    color: #0b2016;
-    cursor: pointer;
-    background: linear-gradient(180deg, #ffe27a, #d99b00);
-    box-shadow: 0 5px 0 #7c5605, 0 10px 20px rgba(0,0,0,0.45);
+    border: 2px solid #fff3c4; border-radius: 999px; padding: 7px 24px;
+    font-size: clamp(0.75rem, 2.2vw, 1.05rem); font-weight: 700; color: #0b2016; cursor: pointer;
+    background: linear-gradient(180deg, #ffe27a, #d99b00); box-shadow: 0 5px 0 #7c5605;
   }
-  .roll-cta:active { transform: translateY(3px); }
   .roll-cta:disabled { opacity: 0.55; cursor: not-allowed; }
 
   .feed {
-    width: 96%;
-    max-height: 24%;
-    overflow-y: auto;
-    background: rgba(5, 16, 11, 0.78);
-    border: 1px solid rgba(245,200,76,0.28);
-    border-radius: 10px;
-    padding: 5px 8px;
-    font-size: clamp(0.56rem, 1.5vw, 0.78rem);
-    color: #dcfce7;
+    width: 96%; max-height: 24%; overflow-y: auto;
+    background: rgba(5, 16, 11, 0.78); border: 1px solid rgba(245,200,76,0.28);
+    border-radius: 10px; padding: 5px 8px; font-size: clamp(0.56rem, 1.5vw, 0.78rem); color: #dcfce7;
   }
 
-  /* Bottom Panels */
   .panels {
-    width: 100%;
-    max-width: 780px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 8px;
+    width: 100%; max-width: 780px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px;
   }
   .p-card {
     background: linear-gradient(160deg, rgba(22,58,42,0.94), rgba(9,26,18,0.96));
-    border: 1.5px solid rgba(255,255,255,0.14);
-    border-radius: 12px;
-    padding: 8px 10px;
+    border: 1.5px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px 10px;
     display: flex; justify-content: space-between; align-items: center;
   }
   .p-card.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,200,76,0.35); }
@@ -342,31 +186,20 @@
   .p-cash { font-weight: 700; color: #4ade80; font-size: 0.95rem; }
   .p-meta { font-size: 0.75rem; color: #b7d8c5; }
 
-  .dock {
-    width: 100%; max-width: 780px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-  }
+  .dock { width: 100%; max-width: 780px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .dock-btn {
-    padding: 8px 4px;
-    border-radius: 10px;
-    border: 1px solid rgba(245,200,76,0.4);
-    background: linear-gradient(180deg, #1d4e38, #0d261b);
-    color: var(--gold);
-    font-weight: 700; font-size: 0.82rem;
-    cursor: pointer;
+    padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(245,200,76,0.4);
+    background: linear-gradient(180deg, #1d4e38, #0d261b); color: var(--gold);
+    font-weight: 700; font-size: 0.82rem; cursor: pointer;
   }
 
-  /* Lobby Modal */
   #lobby {
-    position: fixed; inset: 0; z-index: 2000;
-    background: rgba(4, 14, 10, 0.92);
+    position: fixed; inset: 0; z-index: 2000; background: rgba(4, 14, 10, 0.92);
     display: grid; place-items: center; padding: 14px;
   }
   .lobby-box {
-    width: min(94vw, 400px);
-    background: linear-gradient(160deg, #153c2b, #081811);
-    border: 2px solid var(--gold);
-    border-radius: 18px; padding: 20px;
+    width: min(94vw, 400px); background: linear-gradient(160deg, #153c2b, #081811);
+    border: 2px solid var(--gold); border-radius: 18px; padding: 20px;
   }
   .lobby-box h2 { color: var(--gold); text-align: center; margin-bottom: 12px; }
   .field { margin-bottom: 10px; }
@@ -396,7 +229,6 @@
   </div>
 </div>
 
-<!-- Top Floating Buy/Skip Popup -->
 <div id="buyPopup">
   <div class="pop-row">
     <div class="pop-art" id="popArt"></div>
@@ -411,7 +243,6 @@
   </div>
 </div>
 
-<!-- Lobby -->
 <div id="lobby">
   <div class="lobby-box">
     <h2>🏰 লবি ও মাল্টিপ্লেয়ার</h2>
@@ -434,10 +265,9 @@
   </div>
 </div>
 
-<!-- 3D-Styled Board -->
 <div class="board-frame">
   <div class="board" id="board">
-    <div class="center-table">
+    <div class="center-table" id="centerTable">
       <div class="center-badge">ধনী হবার মজার খেলা</div>
       <div class="turn-chip" id="turnChip">প্রস্তুত হচ্ছে...</div>
       <div class="dice-stage">
@@ -473,7 +303,6 @@ const SPACES = [
   { id: 8, name: "শ্রীমঙ্গল", type: "property", price: 100, rent: 8, color: "#0ea5e9", art: "tea" },
   { id: 9, name: "টাঙ্গুয়ার হাওর", type: "property", price: 120, rent: 10, color: "#0ea5e9", art: "boat" },
   { id: 10, name: "জেল / পরিদর্শক", type: "jail", price: 0, rent: 0, color: null, art: "jail" },
-
   { id: 11, name: "কুয়াকাটা", type: "property", price: 140, rent: 12, color: "#ec4899", art: "beach" },
   { id: 12, name: "বিদ্যুৎ সুবিধা", type: "utility", price: 150, rent: 0, color: "#eab308", art: "bulb" },
   { id: 13, name: "সুন্দরবন", type: "property", price: 140, rent: 12, color: "#ec4899", art: "forest" },
@@ -484,7 +313,6 @@ const SPACES = [
   { id: 18, name: "নীলাচল", type: "property", price: 180, rent: 16, color: "#f97316", art: "hill" },
   { id: 19, name: "সাজেক ভ্যালি", type: "property", price: 200, rent: 18, color: "#f97316", art: "hill" },
   { id: 20, name: "বিশ্রামাগার", type: "parking", price: 0, rent: 0, color: null, art: "park" },
-
   { id: 21, name: "হিমছড়ি", type: "property", price: 220, rent: 20, color: "#ef4444", art: "beach" },
   { id: 22, name: "সুযোগ গ্রহণ", type: "chance", price: 0, rent: 0, color: null, art: "chance" },
   { id: 23, name: "ইনানী বীচ", type: "property", price: 220, rent: 20, color: "#ef4444", art: "beach" },
@@ -495,7 +323,6 @@ const SPACES = [
   { id: 28, name: "পানি সুবিধা", type: "utility", price: 150, rent: 0, color: "#06b6d4", art: "drop" },
   { id: 29, name: "খুলশী", type: "property", price: 280, rent: 26, color: "#eab308", art: "tower" },
   { id: 30, name: "সরাসরি জেলে", type: "gotojail", price: 0, rent: 0, color: null, art: "jail" },
-
   { id: 31, name: "মিরপুর", type: "property", price: 300, rent: 28, color: "#16a34a", art: "tower" },
   { id: 32, name: "মতিঝিল", type: "property", price: 300, rent: 28, color: "#16a34a", art: "tower" },
   { id: 33, name: "ভাগ্য পরীক্ষা", type: "chest", price: 0, rent: 0, color: null, art: "chest" },
@@ -508,14 +335,7 @@ const SPACES = [
 ];
 
 const COLORS = ["#ef4444", "#3b82f6", "#f59e0b", "#a855f7"];
-const PIP_MAP = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8]
-};
+const PIP_MAP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const CUBE_ROT = {
   1: "rotateX(0deg) rotateY(0deg)",
   2: "rotateX(0deg) rotateY(-90deg)",
@@ -533,4 +353,385 @@ function artSVG(kind) {
     beach: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="22" fill="#7dd3fc"/><rect y="22" width="36" height="14" fill="#fde68a"/><circle cx="28" cy="9" r="5" fill="#facc15"/><path d="M4 22 Q12 16 20 22 T36 22" fill="#0284c7"/></svg>`,
     hill: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#bae6fd"/><polygon points="2,34 15,12 28,34" fill="#15803d"/><polygon points="14,34 25,16 35,34" fill="#166534"/></svg>`,
     tower: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#dbeafe"/><rect x="7" y="10" width="9" height="24" rx="2" fill="#2563eb"/><rect x="19" y="5" width="11" height="29" rx="2" fill="#1e3a8a"/></svg>`,
-    forest: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#dcfce7"/><circle cx="11" cy="21" r="8" fill="#166534"/><circle cx=
+    forest: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#dcfce7"/><circle cx="11" cy="21" r="8" fill="#166534"/><circle cx="24" cy="19" r="9" fill="#14532d"/><rect x="16" y="25" width="4" height="9" fill="#78350f"/></svg>`,
+    river: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#e0f2fe"/><path d="M0 24 Q10 14 20 24 T36 20 L36 36 L0 36Z" fill="#0284c7"/></svg>`,
+    boat: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#e0f2fe"/><polygon points="18,6 18,22 29,22" fill="#f97316"/><path d="M5 25 L31 25 L27 32 L9 32Z" fill="#7c2d12"/></svg>`,
+    tea: `<svg class="tile-svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#ecfccb"/><circle cx="18" cy="18" r="10" fill="#4d7c0f"/><circle cx="12" cy="22" r="7" fill="#65a30d"/></svg>`,
+    train: `<svg class="tile-svg" viewBox="0 0 36 36"><rect x="8" y="4" width="20" height="24" rx="5" fill="#334155"/><rect x="11" y="8" width="14" height="9" rx="2" fill="#7dd3fc"/><circle cx="13" cy="24" r="2.2" fill="#facc15"/><circle cx="23" cy="24" r="2.2" fill="#facc15"/></svg>`,
+    bulb: `<svg class="tile-svg" viewBox="0 0 36 36"><circle cx="18" cy="14" r="9" fill="#facc15"/><rect x="14" y="23" width="8" height="6" rx="2" fill="#64748b"/></svg>`,
+    drop: `<svg class="tile-svg" viewBox="0 0 36 36"><path d="M18 4 C18 4 7 18 7 24 A11 11 0 0 0 29 24 C29 18 18 4 18 4Z" fill="#06b6d4"/></svg>`,
+    crown: `<svg class="tile-svg" viewBox="0 0 36 36"><polygon points="4,28 7,10 14,19 18,7 22,19 29,10 32,28" fill="#eab308" stroke="#854d0e" stroke-width="1.5"/></svg>`,
+    flag: `<svg class="tile-svg" viewBox="0 0 36 36"><rect x="8" y="5" width="3" height="27" fill="#334155"/><polygon points="11,6 30,12 11,19" fill="#16a34a"/></svg>`,
+    chest: `<svg class="tile-svg" viewBox="0 0 36 36"><rect x="5" y="12" width="26" height="18" rx="3" fill="#b45309"/><rect x="15" y="17" width="6" height="6" rx="1" fill="#facc15"/></svg>`,
+    chance: `<svg class="tile-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#2563eb"/><text x="18" y="24" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">?</text></svg>`,
+    tax: `<svg class="tile-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/><text x="18" y="24" text-anchor="middle" fill="#854d0e" font-size="16" font-weight="bold">৳</text></svg>`,
+    jail: `<svg class="tile-svg" viewBox="0 0 36 36"><rect x="6" y="6" width="24" height="24" rx="3" fill="#1e293b"/><line x1="12" y1="6" x2="12" y2="30" stroke="#cbd5e1" stroke-width="2.5"/><line x1="24" y1="6" x2="24" y2="30" stroke="#cbd5e1" stroke-width="2.5"/></svg>`,
+    park: `<svg class="tile-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#22c55e"/><text x="18" y="24" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">P</text></svg>`
+  };
+  return map[kind] || map.tower;
+}
+
+function pawnSVG(color) {
+  const id = "g-" + color.slice(1);
+  return `<svg class="pawn-3d" viewBox="0 0 32 40">
+    <defs><radialGradient id="${id}" cx="35%" cy="25%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="${color}"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs>
+    <circle cx="16" cy="10" r="7" fill="url(#${id})" stroke="#fff" stroke-width="1.5"/>
+    <path d="M7 35 L11 20 L21 20 L25 35 Z" fill="url(#${id})" stroke="#fff" stroke-width="1.5"/>
+    <ellipse cx="16" cy="36" rx="11" ry="3" fill="rgba(0,0,0,0.4)"/>
+  </svg>`;
+}
+
+function buildCube(id) {
+  const el = document.getElementById(id);
+  const half = Math.round(el.getBoundingClientRect().width / 2) || 26;
+  const facePos = [
+    `translateZ(${half}px)`,
+    `rotateY(90deg) translateZ(${half}px)`,
+    `rotateX(90deg) translateZ(${half}px)`,
+    `rotateX(-90deg) translateZ(${half}px)`,
+    `rotateY(-90deg) translateZ(${half}px)`,
+    `rotateY(180deg) translateZ(${half}px)`
+  ];
+  el.innerHTML = "";
+  for (let n = 1; n <= 6; n++) {
+    const f = document.createElement("div");
+    f.className = "face" + (n === 1 ? " red-pips" : "");
+    f.style.transform = facePos[n - 1];
+    const active = new Set(PIP_MAP[n]);
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      if (active.has(i)) {
+        const pip = document.createElement("div");
+        pip.className = "pip";
+        cell.appendChild(pip);
+      }
+      f.appendChild(cell);
+    }
+    el.appendChild(f);
+  }
+  el.style.transform = CUBE_ROT[1];
+}
+
+function gridCoord(i) {
+  if (i <= 10) return [11, 11 - i];
+  if (i <= 20) return [11 - (i - 10), 1];
+  if (i <= 30) return [1, 1 + (i - 20)];
+  return [1 + (i - 30), 11];
+}
+
+function buildBoard() {
+  const board = document.getElementById("board");
+  board.querySelectorAll(".tile").forEach(t => t.remove());
+  SPACES.forEach(s => {
+    s.owner = null; s.houses = 0; s.mortgaged = false;
+    const [r, c] = gridCoord(s.id);
+    const t = document.createElement("div");
+    t.className = "tile" + (s.id % 10 === 0 ? " corner" : "");
+    t.id = "tile-" + s.id;
+    t.style.gridRow = r; t.style.gridColumn = c;
+    t.onclick = () => alert(`${s.name}\nদাম: ৳${s.price}\nমালিক: ${s.owner !== null ? players[s.owner].name : "খালি"}`);
+    let h = "";
+    if (s.color) h += `<div class="band" style="background:${s.color}"></div>`;
+    h += artSVG(s.art);
+    h += `<div class="tile-name">${s.name}</div>`;
+    if (s.price > 0) h += `<div class="tile-price">৳${s.price}</div>`;
+    h += `<div class="pawn-slot" id="slot-${s.id}"></div>`;
+    t.innerHTML = h;
+    board.appendChild(t);
+  });
+  requestAnimationFrame(() => {
+    buildCube("cube1");
+    buildCube("cube2");
+  });
+}
+
+function initGame() {
+  const name = document.getElementById("inpName").value.trim() || "আপনি";
+  const room = (document.getElementById("inpRoom").value.trim() || "DHAKA26").toUpperCase();
+  const mode = document.getElementById("inpMode").value;
+  document.getElementById("roomPill").textContent = "রুম: " + room;
+
+  const bots = ["রহিম (বট)", "করিম (বট)", "তানভীর (বট)"];
+  players = [0, 1, 2, 3].map(i => ({
+    id: i,
+    name: i === 0 ? name : (mode === "bot" ? bots[i - 1] : `খেলোয়াড় ${i + 1}`),
+    isBot: mode === "bot" && i > 0,
+    color: COLORS[i],
+    money: 1500,
+    pos: 0,
+    jail: 0,
+    bankrupt: false
+  }));
+  turn = 0;
+  busy = false;
+
+  if ("BroadcastChannel" in window) {
+    if (channel) channel.close();
+    channel = new BroadcastChannel("dhoni-room-" + room);
+    channel.onmessage = ev => {
+      if (ev.data?.type === "chat") log(ev.data.text, false);
+    };
+  }
+
+  document.getElementById("lobby").style.display = "none";
+  buildBoard();
+  render();
+  log("খেলা শুরু! ধাপে ধাপে চাল দেখা যাবে।");
+  updateTurn();
+}
+
+function log(msg, broadcast = true) {
+  lastMsg = msg;
+  const box = document.getElementById("feed");
+  const d = document.createElement("div");
+  d.textContent = "• " + msg;
+  box.prepend(d);
+  if (broadcast && channel) channel.postMessage({ type: "chat", text: msg });
+}
+
+function tone(freq = 520, dur = 0.08) {
+  if (!sfx) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.frequency.value = freq;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  o.stop(audioCtx.currentTime + dur);
+}
+function toggleSfx() { sfx = !sfx; document.getElementById("sfxBtn").textContent = sfx ? "🔊 সাউন্ড" : "🔇 মিউট"; }
+
+async function toggleVoice() {
+  const btn = document.getElementById("micBtn");
+  if (voiceStream) {
+    voiceStream.getTracks().forEach(t => t.stop());
+    voiceStream = null;
+    btn.classList.remove("live");
+    btn.textContent = "🎙️ কথা বলুন";
+    log("মাইক বন্ধ করা হয়েছে।");
+    return;
+  }
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    btn.classList.add("live");
+    btn.textContent = "🔴 লাইভ মাইক";
+    log("মাইক চালু হয়েছে (ব্রাউজার অডিও সক্রিয়)।");
+  } catch {
+    log("মাইক অনুমতি পাওয়া যায়নি—ভয়েস রিঅ্যাকশন ব্যবহার করুন।");
+  }
+}
+
+function speakLast() {
+  if (!("speechSynthesis" in window) || !lastMsg) return;
+  const u = new SpeechSynthesisUtterance(lastMsg);
+  u.lang = "bn-BD";
+  speechSynthesis.speak(u);
+}
+
+function render() {
+  SPACES.forEach(s => {
+    const slot = document.getElementById("slot-" + s.id);
+    if (slot) slot.innerHTML = "";
+    const tile = document.getElementById("tile-" + s.id);
+    if (!tile) return;
+    tile.querySelectorAll(".owner-tag, .house-strip, .mortgage-veil").forEach(n => n.remove());
+    if (s.owner !== null) {
+      const own = players[s.owner];
+      tile.style.boxShadow = `inset 0 0 0 2.5px ${own.color}, inset 0 0 10px ${own.color}55`;
+      const tag = document.createElement("div");
+      tag.className = "owner-tag";
+      tag.style.background = own.color;
+      tag.textContent = own.name[0];
+      tile.appendChild(tag);
+    } else {
+      tile.style.boxShadow = "none";
+    }
+    if (s.houses > 0) {
+      const hs = document.createElement("div");
+      hs.className = "house-strip";
+      hs.textContent = s.houses === 5 ? "🏨" : "🏠".repeat(s.houses);
+      tile.appendChild(hs);
+    }
+    if (s.mortgaged) {
+      const mv = document.createElement("div");
+      mv.className = "mortgage-veil";
+      mv.textContent = "বন্ধক";
+      tile.appendChild(mv);
+    }
+  });
+
+  players.forEach(p => {
+    if (p.bankrupt) return;
+    const slot = document.getElementById("slot-" + p.pos);
+    if (slot) slot.insertAdjacentHTML("beforeend", pawnSVG(p.color));
+  });
+
+  const panels = document.getElementById("panels");
+  panels.innerHTML = players.map((p, i) => {
+    const count = SPACES.filter(s => s.owner === p.id).length;
+    return `<div class="p-card ${i === turn ? "active" : ""}">
+      <div>
+        <div class="p-name"><span class="swatch" style="background:${p.color}"></span>${p.name}</div>
+        <div class="p-meta">${p.bankrupt ? "দেউলিয়া" : `${count} জমি ${p.jail ? "• জেলে" : ""}`}</div>
+      </div>
+      <div class="p-cash">৳${p.money}</div>
+    </div>`;
+  }).join("");
+}
+
+function updateTurn() {
+  const p = players[turn];
+  document.getElementById("turnChip").textContent = `${p.name}-এর পালা`;
+  document.getElementById("rollBtn").disabled = p.isBot || busy || p.bankrupt;
+  if (p.isBot && !p.bankrupt) setTimeout(() => rollDice(), 1100);
+}
+
+function rollDice() {
+  if (busy) return;
+  const p = players[turn];
+  if (p.bankrupt) { nextTurn(); return; }
+  busy = true;
+  document.getElementById("rollBtn").disabled = true;
+
+  const c1 = document.getElementById("cube1");
+  const c2 = document.getElementById("cube2");
+  c1.classList.add("tumbling");
+  c2.classList.add("tumbling");
+  tone(260, 0.25);
+
+  setTimeout(() => {
+    const d1 = Math.floor(Math.random() * 6) + 1;
+    const d2 = Math.floor(Math.random() * 6) + 1;
+    c1.classList.remove("tumbling");
+    c2.classList.remove("tumbling");
+    c1.style.transform = CUBE_ROT[d1];
+    c2.style.transform = CUBE_ROT[d2];
+    const sum = d1 + d2;
+    log(`${p.name} ${d1} + ${d2} = ${sum} চালল।`);
+
+    if (p.jail > 0) {
+      if (d1 === d2 || p.jail === 1) { p.jail = 0; log(`${p.name} জেল থেকে ছাড়া পেল!`); }
+      else { p.jail--; log(`${p.name} জেলেই রইল।`); busy = false; nextTurn(); return; }
+    }
+    hopMove(p, sum, () => land(p, SPACES[p.pos], sum));
+  }, 850);
+}
+
+function hopMove(p, steps, done) {
+  let i = 0;
+  const timer = setInterval(() => {
+    document.querySelectorAll(".tile.step-focus").forEach(n => n.classList.remove("step-focus"));
+    p.pos = (p.pos + 1) % 40;
+    if (p.pos === 0) { p.money += 200; log(`${p.name} যাত্রা শুরু পেরিয়ে ৳২০০ পেল!`); }
+    const el = document.getElementById("tile-" + p.pos);
+    if (el) el.classList.add("step-focus");
+    tone(480 + i * 22, 0.07);
+    render();
+    i++;
+    if (i >= steps) {
+      clearInterval(timer);
+      setTimeout(() => {
+        document.querySelectorAll(".tile.step-focus").forEach(n => n.classList.remove("step-focus"));
+        done();
+      }, 360);
+    }
+  }, 440);
+}
+
+function land(p, s, sum) {
+  if (s.type === "start") { p.money += 200; log(`${p.name} যাত্রা শুরুতে থেমে অতিরিক্ত ৳২০০ পেল!`); }
+  else if (s.type === "tax") { p.money -= s.price; log(`${p.name} কর বাবদ ৳${s.price} দিল।`); }
+  else if (s.type === "gotojail") { p.pos = 10; p.jail = 2; log(`${p.name} জেলে গেল!`); }
+  else if (s.type === "chance" || s.type === "chest") {
+    const amt = Math.random() > 0.45 ? 120 : -70;
+    p.money += amt;
+    log(`${p.name} (${s.name}): ${amt > 0 ? `৳${amt} পেল!` : `৳${-amt} দিল!`}`);
+  } else if (["property", "station", "utility"].includes(s.type)) {
+    if (s.owner === null) {
+      if (p.isBot) {
+        if (p.money >= s.price + 120) { p.money -= s.price; s.owner = p.id; log(`${p.name} ${s.name} কিনল।`); }
+      } else if (p.money >= s.price) {
+        openBuyPopup(p, s);
+        return;
+      }
+    } else if (s.owner !== p.id && !s.mortgaged) {
+      const own = players[s.owner];
+      const rent = s.type === "utility" ? sum * 6 : s.rent + s.houses * 35;
+      p.money -= rent; own.money += rent;
+      log(`${p.name} ${s.name}-এর ভাড়া ${own.name}-কে ৳${rent} দিল।`);
+    }
+  }
+  if (p.money < 0) {
+    p.bankrupt = true;
+    SPACES.filter(x => x.owner === p.id).forEach(x => { x.owner = null; x.houses = 0; x.mortgaged = false; });
+    log(`⚠️ ${p.name} দেউলিয়া!`);
+  }
+  render();
+  busy = false;
+  nextTurn();
+}
+
+function openBuyPopup(p, s) {
+  const pop = document.getElementById("buyPopup");
+  const art = document.getElementById("popArt");
+  art.innerHTML = artSVG(s.art);
+  art.style.background = s.color || "#1f513b";
+  document.getElementById("popTitle").textContent = s.name;
+  document.getElementById("popSub").textContent = `দাম: ৳${s.price} | মূল ভাড়া: ৳${s.rent}`;
+  pop.classList.add("show");
+
+  document.getElementById("popBuy").onclick = () => {
+    p.money -= s.price; s.owner = p.id;
+    tone(760, 0.14);
+    log(`${p.name} ৳${s.price} দিয়ে ${s.name} কিনল!`);
+    pop.classList.remove("show"); render(); busy = false; nextTurn();
+  };
+  document.getElementById("popSkip").onclick = () => {
+    log(`${p.name} ${s.name} স্কিপ করল।`);
+    pop.classList.remove("show"); render(); busy = false; nextTurn();
+  };
+}
+
+function nextTurn() {
+  const alive = players.filter(p => !p.bankrupt);
+  if (alive.length === 1) {
+    document.getElementById("turnChip").textContent = `🏆 বিজয়ী: ${alive[0].name}`;
+    log(`🏆 ${alive[0].name} জিতেছে!`);
+    return;
+  }
+  do { turn = (turn + 1) % players.length; } while (players[turn].bankrupt);
+  render();
+  updateTurn();
+}
+
+function manageProp(mode) {
+  const p = players[turn];
+  if (p.isBot) return;
+  const mine = SPACES.filter(s => s.owner === p.id);
+  if (!mine.length) return alert("আপনার কোনো জমি নেই।");
+  const pick = parseInt(prompt(mine.map((s, i) => `${i + 1}. ${s.name} (৳${s.price})`).join("\n"))) - 1;
+  const s = mine[pick];
+  if (!s) return;
+  if (mode === "build" && s.type === "property" && s.houses < 5 && p.money >= 100 && !s.mortgaged) {
+    p.money -= 100; s.houses++; log(`${p.name} ${s.name}-এ বাড়ি বানাল!`);
+  } else if (mode === "mortgage") {
+    const half = Math.floor(s.price / 2);
+    if (!s.mortgaged) { s.mortgaged = true; p.money += half; log(`${p.name} ${s.name} বন্ধক রাখল।`); }
+    else if (p.money >= half) { s.mortgaged = false; p.money -= half; log(`${p.name} ${s.name} ছাড়াল।`); }
+  }
+  render();
+}
+
+function showAssets() {
+  const p = players[turn];
+  const list = SPACES.filter(s => s.owner === p.id).map(s => s.name);
+  alert(list.length ? `${p.name}-এর জমি:\n${list.join(", ")}` : "কোনো জমি নেই।");
+}
+
+function quickSay(txt) {
+  log(`${players[turn].name}: ${txt}`);
+}
+</script>
+</body>
+</html>
